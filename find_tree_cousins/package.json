@@ -1,0 +1,1 @@
+{"name":"animal-relations","private":true,"scripts":{"start":"python3 -m http.server 8000 -d docs","test":"node tests/check.js"},"devDependencies":{"playwright-core":"^1.50.0"}}

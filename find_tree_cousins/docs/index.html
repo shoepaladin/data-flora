@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find Tree Cousins - Animal Kingdom</title>
+<meta name="claude:search" content="Compare two animals and see how they are related. Search and pick any two of the 10,000 most viewed animals on Wikipedia, trace both up the tree of life to the group they share, and rank the rest from closest to most distant. Phylogeny, taxonomy and lineage comparison tool.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1f26);--ink:light-dark(#0d2b36,#e8f3f4);--soft:light-dark(#4b646d,#a3bcc2);--deep:light-dark(#0b5563,#0a3b47);--a:light-dark(#d5432b,#ff8a70);--b:light-dark(#0b6f86,#5cc6dc);--line:light-dark(#c9d8dc,#2b4852);--pale:light-dark(#e6f2f3,#12303a);--on:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Gabarito,system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:clamp(24px,3.4vw,32px)}h3{font-size:22px}
+p{margin:0;max-width:68ch}button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
+.top{background:var(--deep);color:var(--on)}
+.pick{display:grid;gap:10px;margin-top:20px}
+.pick p{font-weight:600}#msg:empty{display:none}
+.tiles{display:grid;grid-auto-flow:column;grid-auto-columns:112px;gap:8px;overflow-x:auto;padding-bottom:8px;align-items:start}
+.find{display:flex;gap:8px}.find input{flex:1;font:inherit;min-height:44px;border:0;border-radius:99px;padding:4px 18px;background:#fff;color:#0d2b36}
+.find button,.pair button{border:2px solid #fff;border-radius:99px;background:none;color:#fff;min-height:44px;padding:4px 16px;font-weight:600}
+.pair button::before{content:'';display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;background:#ff6a4d;box-shadow:0 0 0 2px #fff}.pair button+button::before{background:#2ba7c4}.tiles button>span:last-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.2;height:calc(2.4em + 12px)}.pair{display:flex;gap:8px;flex-wrap:wrap}.pair button[aria-pressed=true]{background:#fff;color:#0d2b36}
+.find :focus-visible,.pair :focus-visible{outline-color:#ff8a70}
+.none{display:grid;place-items:center;width:100%;aspect-ratio:4/3;background:var(--pale);color:var(--ink);font:700 28px Gabarito,sans-serif;margin-bottom:0}
+.tiles button{border:3px solid transparent;border-radius:12px;padding:0;background:#fff2;color:#fff;overflow:hidden;text-align:center}
+.ph{display:block;position:relative;overflow:hidden;background:var(--pale);width:100%;aspect-ratio:4/3}.ph span{position:absolute;inset:0 auto 0 50%;height:100%;aspect-ratio:4/3;transform:translateX(-50%);padding:0;background-size:500% 500%}
+.tiles button>span:last-child{display:block;padding:5px 2px 7px;font-weight:600;font-size:15px}
+.tiles button[aria-pressed=true]{background:#fff;color:#0d2b36;border-color:#fff}
+.tiles button:disabled{opacity:.35;cursor:default}
+.tiles :focus-visible{outline-color:#fff}
+.meet{display:grid;justify-items:center;text-align:center;gap:8px;margin-top:22px}
+.meet .pics{display:flex;height:clamp(120px,22vw,190px);width:min(100%,340px);border-radius:16px;overflow:hidden;background:var(--pale)}
+.meet .pics .ph{flex:1 1 0;width:0;height:100%;aspect-ratio:auto}
+.meet small,.st small{color:var(--soft);font-size:14px}
+.common{width:min(100%,560px);display:grid;justify-items:center;gap:8px;padding:14px 14px 16px;border:4px solid transparent;border-radius:20px;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(90deg,var(--a) 50%,var(--b) 50%) border-box}
+.fork{display:block;width:calc(50% + var(--g)/2 + 3px);height:34px;margin:0 auto;border:3px solid;border-image:linear-gradient(90deg,var(--a) 50%,var(--b) 50%) 1;border-bottom:0}
+.stem{display:block;width:6px;height:18px;margin:auto;background:linear-gradient(90deg,var(--a) 50%,var(--b) 50%)}
+.legs,.fork{--g:clamp(10px,3vw,40px)}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--g)}#gaps{margin-top:14px;color:var(--soft);font-size:15px}
+.trail{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 0}.trail li{display:flex;align-items:center}.trail li:not(:last-child)::after{content:'›';color:var(--soft);font-size:22px;padding:0 10px}.trail .st{width:auto}@media(max-width:600px){.trail{gap:6px 18px}.trail li:not(:last-child)::after{display:none}}
+.leg{--c:var(--a);display:flex;flex-direction:column;align-items:center}.leg+.leg{--c:var(--b)}
+.st{border:0;background:none;padding:6px 4px;text-align:center;width:100%;line-height:1.25;overflow-wrap:anywhere}
+.st b{display:block}@media(max-width:600px){.st b{font-size:14px;letter-spacing:-.01em}.end h3{font-size:19px}.st{padding-inline:0}}.st small{display:block}
+.bar{width:3px;height:16px;background:var(--c);flex:none}.grow{flex:1 1 16px}
+.more{border:1.5px dashed var(--c);border-radius:99px;min-height:44px;width:auto;padding:4px 16px;background:var(--pale)}
+.end{flex:1;width:100%;border:3px solid var(--c);border-radius:16px;overflow:hidden;text-align:center;padding-bottom:12px}
+.end .ph{margin-bottom:10px}
+.end i{display:block;color:var(--soft);font-size:15px}.end small{color:var(--soft);font-size:14px}
+[hidden]{display:none!important}#say:focus{outline:none}
+.how{display:grid;gap:12px;margin-top:12px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}details li{overflow-wrap:anywhere;font-size:14px}
+.ph img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}.end a{font-size:14px;margin:2px 6px;display:inline-block;padding:6px 0}.tog{display:inline-flex;gap:10px;align-items:center;min-height:44px;margin-top:10px;font-weight:600;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--b)}.tiles .none,.tiles .ph{margin-bottom:0}h2,h3{overflow-wrap:anywhere}.ph .none{height:100%;aspect-ratio:auto}
+</style></head><body>
+<header class="band top"><div class="in"><a href="../" style="display:inline-block;padding:4px 0;margin-bottom:8px;text-decoration:none">← All sites</a><h1 id="title">How related are they?</h1>
+<div class="pick"><div class="pair" id="pair"></div><p id="hint"></p>
+<div class="find"><input id="q" type="search" placeholder="Search names" aria-label="Search animals" autocomplete="off"><button id="luck">Surprise me</button></div><p id="msg" role="status"></p><div class="tiles" id="tiles"></div></div></div></header>
+<main><section class="band"><div class="in"><h2 id="say" tabindex="-1">Loading the animals…</h2><p id="why" style="margin-top:8px"></p><button class="st more" id="change" style="margin-top:12px;--c:var(--soft)">Change animals</button>
+<div class="meet" id="meet"></div><div id="fork" hidden><span class="stem"></span><span class="fork"></span></div><div class="legs" id="legs"></div><p id="gaps"></p></div></section>
+<section class="band"><div class="in how"><h2>How this decides who is closer</h2>
+<p>The tree is Wikipedia’s own classification, followed as it is. Nothing has been moved or corrected, so where Wikipedia is unusual or out of date, this page is too.</p>
+<p>The bottlenose dolphin is closer to the hippo than to cattle because the smallest group holding dolphin and hippo sits inside the smallest group holding dolphin and cattle. The number of steps is not used, because well-studied branches such as mammals have been split into many more named groups than others.</p>
+<p>The lines show only the main ranks: kingdom, phylum, class, order, family, genus and species. Wikipedia has many more groups in between. They still decide who is closer, but the only ones named here are the groups two animals share.</p>
+<p>These are the 10,000 animals whose English Wikipedia articles were viewed most in a typical month of 2026 (the middle of February, May, August and November). Some entries stand for a whole genus, such as the giraffe and most dinosaurs, or for an everyday name such as manta ray. Hybrids such as the mule sit in the genus Wikipedia gives them. Broader groups such as penguins or sharks are branches of the tree, so search for the group to see its members.</p>
+<details><summary>Picture credits and sources</summary><p>Classification comes from the English Wikipedia snapshot of <span id="snap"></span> (CC BY-SA 4.0). Group descriptions come from Wikipedia or are our own wording. Pictures come from Wikimedia Commons, some cropped to fit. Each picture’s author and licence are on its Commons page, linked from the animal’s card. The pictures saved with this page are:</p><ul id="cred"></ul></details></div></section></main>
+<script>{
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},
+ link=(x,u)=>{const l=el('a','',x);l.href=u;l.target='_blank';l.rel='noopener';return l},low=s=>s.toLowerCase(),cap=x=>x[0].toUpperCase()+x.slice(1),wiki=t=>'https://en.wikipedia.org/wiki/'+encodeURIComponent(t.replaceAll(' ','_'));
+// N = groups, parents before children: {id,p,rank,name,pl,text,title,pic,d}. S = animals, most viewed first: {i,id,sci,p,lower,out,sub,pic,title}
+let S,N,SAVED,remote=true,at={},sel=[],slot=1;
+const KEY=['kingdom','phylum','class','order','family','genus'];
+function load(d){SAVED=d.cached;N=d.nodes.map(([id,p,r,name,pl,text,t,pic],i)=>({i,id,p,rank:d.ranks[r],name,pl,text,title:t===1?id:t,pic}));
+ N.forEach(n=>{n.d=n.p<0?0:N[n.p].d+1;at[n.id]=n.i});
+ S=d.animals.map(([id,sci,p,f,pic,title],i)=>({i,id,sci:sci||id,p,lower:f&1,out:f&2,sub:f&4,hybrid:f&8,everyday:f&16,pop:f&32,pic,title:title||id,own:!sci,k:low(id),ks:low(sci||id)}));for(const[i,v]of Object.entries(d.covers))S[i].covers=new Set(v)}
+// a saved copy first, then the file on Wikimedia Commons, then the first letter of the name
+function img(f,alt){const none=()=>el('span','none',(alt||'?')[0]);if(!f)return none();const h=f.slice(0,2),n=f.slice(2),c=SAVED[n],e=el('span','ph');e.setAttribute('role','img');e.setAttribute('aria-label',alt||'');
+ if(c){const x=el('span');x.style.cssText=`background-image:url(sheets/${c[0]}.jpg);background-position:${c[1]%5*25}% ${(c[1]/5|0)*25}%`;e.append(x);return e}
+ if(!remote)return none();
+ const u=encodeURIComponent(n),b=`https://upload.wikimedia.org/wikipedia/commons/`,x=low(n.split('.').pop()),g=el('img'),src=[`${b}thumb/${h[0]}/${h}/${u}/${/^tiff?$/.test(x)?'lossy-page1-':''}330px-${u}${x=='svg'?'.png':/^tiff?$/.test(x)?'.jpg':''}`,`https://commons.wikimedia.org/wiki/Special:FilePath/${u}?width=330`];
+ g.alt='';g.loading='lazy';g.decoding='async';g.onerror=()=>{const s=src.shift();if(s)g.src=s;else g.replaceWith(none())};g.src=src.shift();e.append(g);return e}
+// Wikipedia adds suffixes such as "(ant)" or "/?" to page names; they are not part of the group's name
+const sci=n=>n.id.replace(/\s*\(.*\)$|\/.*/,''),name=n=>n.name||sci(n),group=n=>n.pl||name(n),both=n=>group(n)==sci(n)?sci(n):`${group(n)} (${sci(n)})`,
+ the=s=>s.lower?'the '+s.id[0].toLowerCase()+s.id.slice(1):!s.hybrid&&!s.everyday&&(s.own||s.sci.split(' ')[0]==s.id)?s.id:'the '+s.id,path=s=>{const o=[];for(let n=s.p;n>=0;n=N[n].p)o.push(N[n]);return o};
+// for every group: the smallest group it shares with animal s (parents come first, so one pass is enough)
+function shared(s){const on=new Set(path(s).map(n=>n.i)),m=new Int32Array(N.length);N.forEach(n=>{m[n.i]=on.has(n.i)?n.i:m[n.p]});return m}
+const ALIAS={cow:'cattle',cows:'cattle',bull:'cattle',ox:'cattle',oxen:'cattle',bunny:'rabbit',bunnies:'rabbit',hen:'chicken',rooster:'chicken',mice:'mouse',geese:'goose',butterflies:'butterfly',flies:'fly',wolves:'wolf',people:'human',person:'human',man:'human','killer whale':'orca',foxes:'fox',finches:'finch',ladybug:'coccinellidae',ladybird:'coccinellidae',rhino:'rhinoceros',hippo:'hippopotamus',hippos:'hippopotamus',chimp:'chimpanzee',puma:'cougar','mountain lion':'cougar',panda:'giant panda','t rex':'tyrannosaurus','t. rex':'tyrannosaurus','t-rex':'tyrannosaurus',trex:'tyrannosaurus',octopuses:'octopus',octopi:'octopus',dolphins:'dolphin',buffaloes:'buffalo',fishes:'fish',seal:'pinnipedia',seals:'pinnipedia'};
+// everyday words that do not match one named group: [inside, but not inside]
+const KIND={fish:['Vertebrata','Tetrapoda'],snake:['Serpentes'],lizard:['Squamata','Serpentes'],monkey:['Simiiformes','Hominoidea'],toad:['Anura'],dinosaur:['Dinosauria','Aves'],whale:['Cetacea'],dolphin:['Delphinida','Phocoenidae'],worm:['Annelida']};
+let best=null;
+function find(q){const q1=ALIAS[q]||(q.length>3?q.replace(/([^s])s$/,'$1'):q),words=x=>x.split(/[^\p{L}]+/u),is=w=>w==q||w==q1||w==q1+'s',K=KIND[q1]&&KIND[q1][0]in at?KIND[q1]:null,hit=new Uint8Array(N.length);
+ // groups whose name matches, and everything inside them
+ if(q1.length>2)N.forEach(n=>{hit[n.i]=K?(n.id==K[0]||(n.p>=0&&hit[n.p]))&&n.id!=K[1]:(n.p>=0&&hit[n.p])||[sci(n),n.name,n.pl].some(x=>x&&!x.includes(' and ')&&words(low(x)).some(is))});
+ const score=s=>s.k==q||s.k==q1||s.ks==q?0:(s.k.includes(q1)&&words(s.k).some(is))||(q1.includes(' ')&&s.k.includes(q1))?1:hit[s.p]?2:s.k.startsWith(q1)?3:q1.length>2&&(s.k.includes(q1)||s.ks.includes(q1))?4:9;
+ return S.map(s=>[score(s),s]).filter(x=>x[0]<9).sort((x,y)=>x[0]-y[0]||x[1].i-y[1].i)}
+let shown=40;
+function tiles(){const q=low($('q').value.trim()),h=q?find(q):S.map(s=>[1,s]);
+ // Enter only picks when the choice is clear: the exact name, or the only match
+ best=q&&h.length&&(h[0][0]==0||(h.length==1&&q.length>2))?h[0][1]:null;$('msg').textContent=q&&h.length>shown?`${h.length.toLocaleString('en')} matches, most viewed first.`:'';
+ $('tiles').replaceChildren(...h.slice(0,shown).map(([,s])=>{const t=el('button');t.append(img(s.pic,s.id),el('span','',s.id));t.firstChild.setAttribute('aria-hidden','true');t.disabled=sel.includes(s);
+  t.onclick=()=>{sel[slot]=s;start()};return t}));
+ if(h.length>shown){const t=el('button');t.append(el('span','none','+'),el('span','','Show more'));t.onclick=()=>{const x=$('tiles').scrollLeft;shown+=40;tiles();$('tiles').scrollLeft=x};$('tiles').append(t)}
+ if(!h.length)$('tiles').append(el('p','','No match among these 10,000 animals. Try another name.'))}
+// main ranks only; where a rank repeats (birds sit inside the class Reptilia) the group nearest the animal is used
+const main=p=>{const o={};p.forEach(n=>{if(KEY.includes(n.rank)&&!o[n.rank])o[n.rank]=n});return o};
+function step(n){const d=el('div','st');d.append(el('small','',cap(n.rank)),el('b','',name(n)));if(name(n)!=sci(n))d.append(el('small','',sci(n)));return d}
+function card(s){const E=el('div','end'),n=s.pic&&s.pic.slice(2);E.append(img(s.pic,s.id),el('small','',(s.out?'Extinct ':'')+(s.hybrid?'hybrid':s.everyday?'everyday name for several species':s.pop?'population':s.sub?'subspecies':s.sci.includes(' ')?'species':'genus')),el('h3','',s.id));
+ E.querySelector('small').textContent=cap(E.querySelector('small').textContent);if(!s.own)E.append(el('i','',s.sci));
+ E.append(link('Wikipedia',wiki(s.title)));if(n){const l=link('Picture credit','https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(n));if(SAVED[n])l.title=`${SAVED[n][2]}, ${SAVED[n][3]}`;E.append(l)}return E}
+function legs(a,b,m){const own=[a,b].map(s=>{const p=path(s);return main(p.slice(0,p.indexOf(m)))}),row=f=>{const R=el('div','row');own.forEach((o,k)=>{const c=el('div','leg');f(c,o,k);R.append(c)});return R};
+ // one row per rank, so both sides line up; a side with nothing at that rank just continues its line
+ return[...KEY.filter(k=>own.some(o=>o[k])).map(k=>row((c,o)=>{c.append(el('span','bar'));if(o[k])c.append(step(o[k]));c.append(el('span','bar grow'))})),
+  row((c,o,k)=>c.append(el('span','bar'),card([a,b][k])))]}
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' or '+a.at(-1);
+function gaps(s){const o=main(path(s)),g=KEY.filter(k=>!o[k]);return g.length?`Wikipedia’s classification gives ${the(s)} no ${list(g)}.`:''}
+function draw(){const[a,b]=sel,A=shared(a),B=shared(b),m=N[A[b.p]];
+ $('pair').replaceChildren(...sel.map((x,i)=>{const t=el('button','',x.id);t.setAttribute('aria-pressed',i==slot);t.onclick=()=>{slot=i;draw();$('q').focus()};return t}));
+ $('hint').textContent=`Choosing a new animal replaces ${the(sel[slot])}. Tap the other name to replace that one instead.`;tiles();
+ const whole=[a,b].find(s=>s.p==m.i&&m.rank=='genus'&&!s.sci.includes(' ')&&!s.hybrid&&!s.everyday),name2=[a,b].find(s=>s.covers&&s.covers.has((s==a?b:a).i)),part=whole==a?b:a;
+ $('say').textContent=name2?`${cap(the(name2==a?b:a))} is one of the animals Wikipedia lists under “${name2.lower?low(name2.id):name2.id}”`:whole?`${cap(the(part))} belongs to the genus ${sci(m)}, the same genus as ${the(whole)}`:m.rank=='species'?`${cap(the(a))} and ${the(b)} belong to the same species, ${sci(m)}`:`${cap(the(a))} and ${the(b)} share the group ${group(m)}`;
+ const n=S.filter(s=>N[A[s.p]].d<m.d).length;
+ $('why').textContent=n?`They are closer to each other than to ${n.toLocaleString('en')} other animals here.`:'No two animals here are further apart.';
+ const P=el('div','pics'),ok=s=>s.pic&&(remote||SAVED[s.pic.slice(2)]);
+ // the group's own picture first; if it has none, up to four of the animals under it
+ if(m.pic&&(remote||SAVED[m.pic.slice(2)]))P.append(img(m.pic,group(m)));else[a,b,...S.filter(s=>!sel.includes(s)&&A[s.p]==m.i&&B[s.p]==m.i),...S.filter(s=>!sel.includes(s)&&(N[A[s.p]].d>m.d||N[B[s.p]].d>m.d))].filter((s,i,v)=>ok(s)&&v.findIndex(x=>x.pic==s.pic)==i).slice(0,4).forEach(s=>P.append(img(s.pic,s.id)));
+ const pm=path(a),up=main(pm.slice(pm.indexOf(m)+1)),T=el('ol','trail');KEY.filter(k=>up[k]).forEach(k=>{const l=el('li');l.append(step(up[k]));T.append(l)});
+ const C=el('div','common');C.append(P,el('small','','Smallest named group they share'),el('h3','',group(m)),el('small','',[group(m)==sci(m)?'':sci(m),m.rank=='group'?'':m.rank].filter(Boolean).join(' · ')));
+ if(!P.children.length)P.append(img(0,group(m)));
+ if(m.text)C.append(el('p','',m.text));if(m.title)C.append(link(`Read about ${m.title.replace(/\s*\(.*/,'')} on Wikipedia`,wiki(m.title)));C.dataset.group=m.id;$('meet').replaceChildren(T,C);
+ $('fork').hidden=false;$('legs').replaceChildren(...legs(a,b,m));$('gaps').textContent=[gaps(a),gaps(b),['Aves','Reptilia'].every(g=>[...document.querySelectorAll('#legs small,#legs b,#meet .trail small')].some(x=>x.textContent==g))?'Birds evolved from within the reptiles, but traditional ranks call both a class.':''].filter(Boolean).join(' ')}
+function jump(){$('say').scrollIntoView({block:'start'});$('say').focus({preventScroll:true})}
+function start(quiet){shown=40;$('q').value='';draw();try{history.replaceState(null,'','#'+sel.map(s=>encodeURIComponent(s.title)).join('&'))}catch(e){}if(!quiet)jump()}
+fetch('data.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{load(d);const T=Object.fromEntries(S.map(s=>[s.title,s]));let h=[];try{h=location.hash.slice(1).split('&').map(x=>T[decodeURIComponent(x)])}catch(e){}
+ sel=h.length==2&&h[0]&&h[1]&&h[0]!=h[1]?h:[T['Common bottlenose dolphin'],T['Hippopotamus']].map((s,i)=>s||S[i]);
+ let w;$('q').oninput=()=>{clearTimeout(w);w=setTimeout(()=>{shown=40;tiles()},120)};
+ $('q').onkeydown=e=>{if(e.key!='Enter'||!$('q').value.trim())return;clearTimeout(w);tiles();if(!best)$('msg').textContent=$('tiles').querySelector('button')?'Tap the one you want.':'';else if(sel.includes(best))$('msg').textContent=`${cap(the(best))} is already one of your picks.`;else{sel[slot]=best;start()}};
+ $('change').onclick=()=>{scrollTo({top:0});$('pair').children[slot].focus({preventScroll:true})};
+ // surprises come from the 1,000 best known
+ $('luck').onclick=()=>{const p=()=>S[Math.random()*Math.min(1000,S.length)|0];let x=p(),y=p();while(y==x)y=p();sel=[x,y];slot=1;start()};
+ $('snap').textContent=d.snapshot;start(true);
+ // some places that show this page block Wikimedia; there, use only the saved pictures
+ const t=new Image;t.onerror=()=>{remote=false;draw()};t.src='https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Example.jpg/120px-Example.jpg?'+Date.now();
+ for(const[f,c]of Object.entries(SAVED)){const l=el('li');l.append(link(f.replaceAll('_',' '),'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(f)),`: ${c[2]}, ${c[3]}`);$('cred').append(l)}
+}).catch(e=>{$('say').textContent='The animal data did not load. Reload the page to try again.';console.error(e)});
+}</script>
+</body></html>

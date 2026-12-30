@@ -1,0 +1,718 @@
+{
+"Animalia": [
+"Animals",
+"All animals, from sponges and jellyfish to insects and people."
+],
+"Eumetazoa": [
+"",
+"All animals except the sponges, in this classification. Which animals branched off first, sponges or comb jellies, is still debated."
+],
+"ParaHoxozoa": [
+"",
+"Jellyfish, corals and all the two-sided animals, but not sponges or comb jellies."
+],
+"Nephrozoa": [
+"",
+"Nearly every animal with a left and a right side, from worms and insects to fish and people."
+],
+"Protostomia": [
+"Protostomes",
+"Insects, spiders, snails, octopuses, worms and their kin. This is one of the two great branches of two-sided animals. Animals with backbones are on the other."
+],
+"Deuterostomia": [
+"Deuterostomes",
+"Animals with backbones, together with sea squirts, starfish and sea urchins."
+],
+"Olfactores": [
+"",
+"Animals with backbones and their closest relatives, the sea squirts."
+],
+"Vertebrata": [
+"Vertebrates",
+"Animals with a backbone: fish, amphibians, reptiles, birds and mammals."
+],
+"Eugnathostomata": [
+"Jawed vertebrates",
+"Sharks, rays, bony fish and all land vertebrates. Jawless lampreys are outside it."
+],
+"Osteichthyes": [
+"Bony vertebrates",
+"Bony fish and everything that evolved from them, including all land vertebrates. Sharks and rays are outside it."
+],
+"Sarcopterygii": [
+"Lobe-finned fish and land vertebrates",
+"Coelacanths, lungfish and all four-limbed animals, which evolved from fish with fleshy fins."
+],
+"Rhipidistia": [
+"Lungfish and land vertebrates",
+"Lungfish and all four-limbed animals. Lungfish are the closest living fish to us."
+],
+"Tetrapoda": [
+"Four-limbed vertebrates",
+"Amphibians, reptiles, birds and mammals, including those that later lost some or all of their legs, such as whales and snakes."
+],
+"Amniota": [
+"Amniotes",
+"Mammals, reptiles and birds. Their young develop inside protective membranes, so they do not need to lay eggs in water. Frogs and salamanders are outside it."
+],
+"Sauria": [
+"",
+"Reptiles and birds: lizards, snakes, the tuatara, turtles, crocodiles and dinosaurs, including birds."
+],
+"Archosauromorpha": [
+"",
+"Turtles, crocodiles, dinosaurs and birds, in this classification."
+],
+"Archosauria": [
+"Archosaurs",
+"Crocodiles and dinosaurs, together with birds, which are living dinosaurs."
+],
+"Dinosauria": [
+"Dinosaurs",
+"All dinosaurs, including birds."
+],
+"Tyrannoraptora": [
+"",
+"Tyrannosaurs, Velociraptor and its relatives, and birds."
+],
+"Paraves": [
+"",
+"Birds and their closest dinosaur relatives, such as Velociraptor."
+],
+"Genasauria": [
+"",
+"Most of the plant-eating dinosaurs with a bird-like hip shape, including Stegosaurus and Triceratops. Despite the hips, birds come from the other branch of dinosaurs."
+],
+"Aves": [
+"Birds",
+"All birds, including recently extinct ones such as the dodo."
+],
+"Neognathae": [
+"",
+"All birds except the group of ostriches, emus, kiwis and tinamous."
+],
+"Neoaves": [
+"",
+"All birds except the ostrich group and the ducks and chickens. Its earliest splits happened close together and are still debated."
+],
+"Galloanserae": [
+"Landfowl and waterfowl",
+"Chickens, turkeys, pheasants and quail, together with ducks, geese and swans."
+],
+"Palaeognathae": [
+"",
+"Ostriches, emus, cassowaries, kiwis, rheas and tinamous. Only the tinamous can fly."
+],
+"Novaeratitae": [
+"",
+"Kiwis, emus and cassowaries."
+],
+"Telluraves": [
+"Core land birds",
+"Hawks, owls, woodpeckers, kingfishers, falcons, parrots and songbirds."
+],
+"Eufalconimorphae": [
+"",
+"Falcons, parrots and songbirds. Falcons are closer to parrots than to hawks."
+],
+"Psittacopasseres": [
+"",
+"Parrots and perching birds, including songbirds."
+],
+"Passeri": [
+"Songbirds",
+"Songbirds, including crows, sparrows, swallows, finches and robins."
+],
+"Passerides": [
+"",
+"A large branch of songbirds that includes sparrows, finches, robins, thrushes and swallows, but not crows."
+],
+"Aequornithes": [
+"Core water birds",
+"Penguins, albatrosses, storks, cormorants, herons and pelicans."
+],
+"Pelecanimorphae": [
+"",
+"Storks, cormorants, herons, ibises and pelicans."
+],
+"Pelecanes": [
+"",
+"Cormorants, herons, ibises and pelicans, in this classification."
+],
+"Accipitrimorphae": [
+"",
+"Hawks, eagles, Old World vultures and New World vultures such as the condor."
+],
+"Accipitridae": [
+"",
+"Hawks, eagles, kites and Old World vultures."
+],
+"Columbaves": [
+"",
+"Pigeons, cuckoos and their relatives. This grouping is still debated."
+],
+"Gruimorphae": [
+"",
+"Cranes and rails, together with gulls, puffins and other shorebirds."
+],
+"Picodynastornithes": [
+"",
+"Kingfishers, bee-eaters, woodpeckers and toucans."
+],
+"Psittaciformes": [
+"Parrots",
+"All parrots, including macaws, cockatoos and budgerigars."
+],
+"Phasianinae": [
+"",
+"Chickens, turkeys, pheasants, peafowl and quail, in this classification."
+],
+"Anatidae": [
+"",
+"Ducks, geese and swans."
+],
+"Mammalia": [
+"Mammals",
+"Animals that feed their young on milk, including the egg-laying platypus and echidnas."
+],
+"Theria": [
+"",
+"Mammals that give birth to live young: marsupials and placentals. The platypus and echidnas are outside it."
+],
+"Placentalia": [
+"Placental mammals",
+"All living mammals except marsupials and the egg-laying platypus and echidnas."
+],
+"Boreoeutheria": [
+"",
+"The larger branch of placental mammals: primates, rodents, rabbits, bats, meat-eaters, hoofed mammals and whales. Elephants, sloths and armadillos are outside it."
+],
+"Atlantogenata": [
+"",
+"Elephants, aardvarks and their African relatives, with sloths, armadillos and anteaters. How these joined the mammal tree is still debated."
+],
+"Euarchontoglires": [
+"",
+"Primates, rodents, rabbits and their relatives."
+],
+"Glires": [
+"",
+"Rodents with rabbits and hares."
+],
+"Laurasiatheria": [
+"",
+"Hedgehogs, moles, shrews, bats, meat-eaters, pangolins, hoofed mammals and whales."
+],
+"Scrotifera": [
+"",
+"Bats, meat-eaters, pangolins, hoofed mammals and whales. The exact place of bats is still debated."
+],
+"Ferungulata": [
+"",
+"Meat-eaters such as wolves, cats and bears, with pangolins, the hoofed mammals and the whales that came from them."
+],
+"Ferae": [
+"",
+"Meat-eating mammals such as cats, dogs, bears and seals, together with pangolins."
+],
+"Carnivora": [
+"",
+"Cats, dogs, bears, seals, weasels, hyenas and their relatives. A few, such as the giant panda, eat mostly plants."
+],
+"Canoidea": [
+"Dog-like carnivorans",
+"Dogs, bears, seals, weasels, skunks and raccoons. This is the dog side of the meat-eating mammals."
+],
+"Arctoidea": [
+"",
+"Bears, seals, weasels, raccoons, skunks and red pandas."
+],
+"Musteloidea": [
+"",
+"Weasels, otters, badgers, raccoons, skunks and the red panda."
+],
+"Mustelidae": [
+"",
+"Weasels, ferrets, otters, badgers and wolverines."
+],
+"Pinnipedia": [
+"Seals and walruses",
+"True seals, sea lions, fur seals and the walrus."
+],
+"Aeluroidea": [
+"Cat-like carnivorans",
+"Cats, hyenas, mongooses, meerkats and their relatives."
+],
+"Felidae": [
+"Cats",
+"All cats, from house cats to lions and tigers."
+],
+"Felinae": [
+"",
+"House cats, lynxes, pumas, cheetahs and other cats outside the big-cat group."
+],
+"Panthera": [
+"Big cats",
+"Lions, tigers, leopards, jaguars and snow leopards."
+],
+"Caninae": [
+"Dogs, wolves and foxes",
+"All living members of the dog family."
+],
+"Canini": [
+"",
+"Wolves, dogs, coyotes, jackals and the African wild dog, but not the red fox group."
+],
+"Canis": [
+"",
+"Wolves, dogs, coyotes and some jackals."
+],
+"Ursidae": [
+"Bears",
+"All bears, including the giant panda."
+],
+"Euungulata": [
+"Hoofed mammals and whales",
+"Horses, rhinos and tapirs, together with pigs, cattle, deer, hippos and the whales that came from them."
+],
+"Perissodactyla": [
+"Odd-toed hoofed mammals",
+"Horses, donkeys, zebras, rhinos and tapirs."
+],
+"Ceratomorpha": [
+"",
+"Rhinos and tapirs. They are closer to each other than to horses."
+],
+"Equus": [
+"Horses, donkeys and zebras",
+"All living members of the horse family."
+],
+"Artiodactyla": [
+"Even-toed hoofed mammals and whales",
+"Camels, pigs, cattle, deer, giraffes and hippos, together with whales and dolphins, which evolved from them."
+],
+"Artiofabula": [
+"",
+"Pigs, cattle, deer, giraffes, hippos and whales, but not camels."
+],
+"Cetruminantia": [
+"",
+"Whales, hippos and the cud-chewing hoofed animals such as cattle, deer and giraffes. Whales come from hoofed land mammals, which is why a cow is this close to a dolphin."
+],
+"Whippomorpha": [
+"Whales and hippos",
+"Whales, dolphins, porpoises and hippos. Hippos are the closest living relatives of whales."
+],
+"Cetacea": [
+"Whales, dolphins and porpoises",
+"Fully aquatic mammals descended from hoofed land mammals."
+],
+"Odontoceti": [
+"Toothed whales",
+"Dolphins, porpoises, sperm whales, narwhals and other whales with teeth. Blue and humpback whales are outside it."
+],
+"Delphinoidea": [
+"",
+"Oceanic dolphins, porpoises, the narwhal and the beluga."
+],
+"Pecora": [
+"",
+"Cattle, sheep, antelopes, deer, giraffes and pronghorns."
+],
+"Bovidae": [
+"",
+"Cattle, sheep, goats, antelopes, bison and buffalo."
+],
+"Bovini": [
+"Cattle, bison and buffalo",
+"Cattle, yaks, bison and buffalo."
+],
+"Bos": [
+"",
+"Cattle, yaks, bison and their closest wild relatives. Many sources still put bison in a genus of their own."
+],
+"Cervidae": [
+"Deer",
+"All deer, including moose and reindeer."
+],
+"Chiroptera": [
+"Bats",
+"All bats."
+],
+"Eulipotyphla": [
+"",
+"Hedgehogs, moles and shrews."
+],
+"Primates": [
+"Primates",
+"Lemurs, monkeys and apes, including people."
+],
+"Simiiformes": [
+"Monkeys and apes",
+"Monkeys and apes, including people."
+],
+"Catarrhini": [
+"Old World monkeys and apes",
+"African and Asian monkeys such as baboons and macaques, with the apes, including people."
+],
+"Papionini": [
+"",
+"Baboons, mandrills, macaques and their relatives."
+],
+"Hominoidea": [
+"Apes",
+"Gibbons, orangutans, gorillas, chimpanzees, bonobos and people."
+],
+"Hominidae": [
+"Great apes",
+"Orangutans, gorillas, chimpanzees, bonobos and people."
+],
+"Homininae": [
+"",
+"Gorillas, chimpanzees, bonobos and people."
+],
+"Hominini": [
+"",
+"Chimpanzees, bonobos and people. Chimpanzees and bonobos are our closest living relatives."
+],
+"Rodentia": [
+"Rodents",
+"Mice, rats, squirrels, beavers, porcupines, guinea pigs and their relatives."
+],
+"Hystricognathi": [
+"",
+"Porcupines, guinea pigs, capybaras, chinchillas and African mole-rats."
+],
+"Caviomorpha": [
+"",
+"Guinea pigs, capybaras, chinchillas and other South American rodents."
+],
+"Muroidea": [
+"",
+"Mice, rats, hamsters and their relatives."
+],
+"Afrotheria": [
+"",
+"Elephants, manatees, hyraxes, aardvarks and tenrecs, a branch of mammals that arose in Africa."
+],
+"Paenungulata": [
+"",
+"Elephants, manatees, dugongs and hyraxes."
+],
+"Tethytheria": [
+"",
+"Elephants, manatees and dugongs."
+],
+"Elephantinae": [
+"Elephants and mammoths",
+"African and Asian elephants with their close extinct relatives, such as mammoths."
+],
+"Xenarthra": [
+"",
+"Sloths, anteaters and armadillos."
+],
+"Pilosa": [
+"",
+"Sloths and anteaters."
+],
+"Marsupialia": [
+"Marsupials",
+"Mammals whose tiny newborns finish growing attached to a teat, often in a pouch: kangaroos, koalas, opossums and others."
+],
+"Eomarsupialia": [
+"Australian marsupials",
+"Kangaroos, koalas, wombats, possums, the Tasmanian devil and the other marsupials of Australia and New Guinea."
+],
+"Diprotodontia": [
+"",
+"Kangaroos, koalas, wombats, possums and gliders."
+],
+"Lepidosauria": [
+"",
+"Lizards, snakes and the tuatara."
+],
+"Squamata": [
+"Lizards and snakes",
+"All lizards and snakes. Snakes evolved from within the lizards."
+],
+"Toxicofera": [
+"",
+"Snakes with iguanas, chameleons, monitor lizards and slow worms. This grouping rests mainly on genetic evidence and is debated."
+],
+"Iguania": [
+"",
+"Iguanas, chameleons, agamas and their relatives."
+],
+"Alethinophidia": [
+"",
+"All snakes except the small burrowing blind snakes."
+],
+"Crocodylia": [
+"Crocodilians",
+"Crocodiles, alligators, caimans and gharials."
+],
+"Cryptodira": [
+"",
+"Turtles that mostly pull their heads straight back into the shell, including sea turtles and tortoises."
+],
+"Batrachia": [
+"Frogs and salamanders",
+"Frogs, toads, salamanders and newts."
+],
+"Anura": [
+"Frogs and toads",
+"All frogs and toads."
+],
+"Actinopterygii": [
+"Ray-finned fish",
+"Most fish, from sturgeons to tuna. Their fins are held up by thin bony rays."
+],
+"Teleostei": [
+"Teleost fish",
+"The great majority of living fish, including eels, herring, salmon, cod and tuna. Sturgeons are outside it."
+],
+"Clupeocephala": [
+"",
+"Most teleost fish, including herring, carp, salmon, pike, cod and tuna, but not the true eels. The electric eel is not a true eel, so it belongs here."
+],
+"Otocephala": [
+"",
+"Herring, carp, catfish, piranhas and their relatives."
+],
+"Otophysi": [
+"",
+"Carp, zebrafish, piranhas, catfish and electric eels. Small bones link their swim bladder to the inner ear and sharpen their hearing."
+],
+"Euteleostei": [
+"",
+"Salmon, pike, cod, seahorses, tuna, flatfish and their relatives."
+],
+"Salmoniformes": [
+"",
+"Salmon and trout, together with pike in this classification. Many sources give pike an order of their own."
+],
+"Salmoninae": [
+"Salmon and trout",
+"Salmon, trout and char."
+],
+"Acanthomorpha": [
+"Spiny-rayed fish",
+"Cod, tuna, seahorses, clownfish, flatfish and most other familiar sea fish."
+],
+"Percomorpha": [
+"",
+"Tuna, seahorses, clownfish, swordfish, flatfish, pufferfish and many others."
+],
+"Elasmobranchii": [
+"Sharks and rays",
+"All living sharks, skates and rays."
+],
+"Galeomorphi": [
+"",
+"Great whites, hammerheads, whale sharks and many other sharks."
+],
+"Ecdysozoa": [
+"Moulting animals",
+"Insects, spiders, crabs, tardigrades, roundworms and other animals that shed their outer skin as they grow."
+],
+"Panarthropoda": [
+"",
+"Arthropods with their close relatives the tardigrades and velvet worms."
+],
+"Deuteropoda": [
+"",
+"Insects, crabs, centipedes, spiders, scorpions and horseshoe crabs: all the living arthropods."
+],
+"Mandibulata": [
+"",
+"Insects, crabs, shrimps, centipedes and millipedes. Spiders and scorpions are outside it."
+],
+"Pancrustacea": [
+"",
+"Crabs, shrimps, barnacles and insects. Insects evolved from within the crustaceans."
+],
+"Allotriocarida": [
+"",
+"Water fleas and their relatives together with the insects."
+],
+"Multicrustacea": [
+"",
+"Crabs, lobsters, shrimps, krill, woodlice and barnacles."
+],
+"Eumalacostraca": [
+"",
+"Crabs, lobsters, shrimps, krill and woodlice."
+],
+"Eucarida": [
+"",
+"Crabs, lobsters, shrimps and krill."
+],
+"Decapoda": [
+"Decapods",
+"Crabs, lobsters, shrimps, prawns and hermit crabs."
+],
+"Reptantia": [
+"",
+"Crabs, lobsters, crayfish and hermit crabs."
+],
+"Pterygota": [
+"Winged insects",
+"Nearly all insects. Some, such as fleas and lice, lost their wings later."
+],
+"Neoptera": [
+"",
+"Insects that can fold their wings back over the body, and their wingless descendants. Dragonflies and mayflies are outside it."
+],
+"Polyneoptera": [
+"",
+"Cockroaches, termites, mantises, crickets, locusts, earwigs and their relatives."
+],
+"Dictyoptera": [
+"",
+"Cockroaches, termites and mantises."
+],
+"Eumetabola": [
+"",
+"Bugs, lice, beetles, flies, butterflies, fleas, bees, wasps and ants."
+],
+"Holometabola": [
+"Insects that change form completely",
+"Beetles, flies, fleas, butterflies, bees, wasps and ants. They pass through a pupa before becoming adults."
+],
+"Aparaglossata": [
+"",
+"Beetles, flies, fleas, butterflies and their relatives, but not bees, wasps and ants."
+],
+"Panorpida": [
+"",
+"Butterflies, moths, flies, fleas and their relatives."
+],
+"Antliophora": [
+"",
+"Flies, fleas, scorpionflies and their relatives."
+],
+"Diptera": [
+"Flies",
+"Houseflies, fruit flies, mosquitoes and other insects with one pair of wings."
+],
+"Obtectomera": [
+"",
+"Butterflies together with many of the larger moths."
+],
+"Polyphaga": [
+"",
+"Most beetles, including ladybirds, fireflies, stag beetles and dung beetles."
+],
+"Aculeata": [
+"Stinging wasps, bees and ants",
+"Bees, ants and the wasps whose egg-laying tube became a sting."
+],
+"Corbiculata": [
+"Bees with pollen baskets",
+"Honey bees, bumblebees, stingless bees and orchid bees."
+],
+"Doryloformicia": [
+"",
+"Most familiar ants, including garden ants, leafcutter ants and fire ants."
+],
+"Chelicerata": [
+"",
+"Spiders, scorpions, ticks, mites and horseshoe crabs."
+],
+"Arachnida": [
+"Arachnids",
+"Spiders, scorpions, ticks, mites and their relatives."
+],
+"Arachnopulmonata": [
+"",
+"Spiders, scorpions and other arachnids that breathe with book lungs. Ticks and mites are outside it."
+],
+"Opisthothelae": [
+"",
+"Nearly all spiders, including tarantulas and web-building garden spiders."
+],
+"Lophotrochozoa": [
+"",
+"Snails, clams, octopuses, earthworms, leeches and their relatives."
+],
+"Mollusca": [
+"Molluscs",
+"Snails, clams, mussels, octopuses and squid."
+],
+"Cephalopoda": [
+"Cephalopods",
+"Octopuses, squid, cuttlefish and nautiluses."
+],
+"Neocoleoidea": [
+"Octopuses, squid and cuttlefish",
+"All living cephalopods except the nautiluses."
+],
+"Bivalvia": [
+"Bivalves",
+"Clams, mussels, oysters and scallops."
+],
+"Cnidaria": [
+"",
+"Jellyfish, corals, sea anemones and the Portuguese man o' war. They catch food with stinging cells."
+],
+"Medusozoa": [
+"",
+"Jellyfish, box jellyfish and hydrozoans such as the Portuguese man o' war."
+],
+"Echinodermata": [
+"Echinoderms",
+"Starfish, sea urchins, brittle stars, sea cucumbers and sea lilies."
+],
+"Chelonioidea": [
+"Sea turtles",
+"All living sea turtles, including the leatherback."
+],
+"Balaenopteridae": [
+"Rorquals",
+"Blue, humpback, fin and minke whales, a family of baleen whales."
+],
+"Caprini": [
+"",
+"Sheep, goats and their relatives such as ibex."
+],
+"Pelecaniformes": [
+"",
+"Pelicans, herons, ibises and the shoebill. Cormorants were once placed here but now have a separate order."
+],
+"Pteriomorphia": [
+"",
+"Mussels, oysters, scallops and their relatives."
+],
+"Capreolinae": [
+"",
+"Moose, reindeer, roe deer and most deer of the Americas."
+],
+"Hexacorallia": [
+"",
+"Stony corals, sea anemones and their relatives."
+],
+"Passerida": [
+"",
+"Sparrows, finches and their relatives."
+],
+"Tetraodontoidei": [
+"",
+"Pufferfish, ocean sunfish, triggerfish and their relatives."
+],
+"Otarioidea": [
+"",
+"The walrus, sea lions and fur seals. True seals are outside it."
+],
+"Carangiformes": [
+"",
+"Swordfish, marlins, jacks, and flatfish such as halibut."
+],
+"Decapodiformes": [
+"",
+"Squid and cuttlefish, which have eight arms and two long tentacles."
+],
+"Suinae": [
+"",
+"Domestic pigs, wild boar and warthogs."
+]
+}

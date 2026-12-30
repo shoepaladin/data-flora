@@ -4,13 +4,21 @@
     "title": "Seattle Area Public Schools",
     "description": "School performance trends across Puget Sound districts.",
     "source": "seattle_area_school_dashboard/site",
-    "files": ["index.html", "dashboard-data.json"]
+    "files": [
+      "index.html",
+      "dashboard-data.json"
+    ]
   },
   {
-    "slug": "placeholder",
-    "title": "Placeholder",
-    "description": "A new site will go here.",
-    "source": "placeholder_site",
-    "files": ["index.html"]
+    "slug": "find-tree-cousins",
+    "title": "Find Tree Cousins - Animal Kingdom",
+    "description": "Pick any two animals and see how closely they are related.",
+    "source": "find_tree_cousins/docs",
+    "files": [
+      "index.html",
+      "data.json",
+      "sheets/*.jpg",
+      "sheets/index.json"
+    ]
   }
 ]
