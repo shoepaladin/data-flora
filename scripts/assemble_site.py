@@ -69,7 +69,6 @@ def load_sites(root: Path) -> list[dict]:
 
         if "index.html" not in site["files"]:
             raise ValueError(f"site {slug!r} must publish an index.html")
-        source = (root / site["source"]).resolve()
         expand_files(root, site)
     return sites
 
