@@ -55,13 +55,21 @@ jobs:
           git -C .. diff --cached --quiet || git -C .. commit -m "Refresh OSPI metrics data [skip ci]"
           git -C .. push
 
+      - name: Test site assembly
+        working-directory: .
+        run: python -m unittest discover -s tests
+
+      - name: Assemble site
+        working-directory: .
+        run: python scripts/assemble_site.py
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: seattle_area_school_dashboard/site
+          path: _site
 
   deploy:
     needs: test-and-build

@@ -1,3 +1,6 @@
+# Assembled site (built by CI)
+_site/
+
 # Python artifacts
 __pycache__/
 *.py[cod]
