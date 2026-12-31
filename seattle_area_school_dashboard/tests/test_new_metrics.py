@@ -23,6 +23,8 @@ from seattle_schools_dashboard.ospi import (
     _ABSENTEEISM_WHERE,
     _DISCIPLINE_WHERE,
     _is_all_students_row,
+    _build_name_index,
+    _lookup_school_id,
     fetch_new_metrics,
 )
 
@@ -100,6 +102,16 @@ class SuspensionParserTests(unittest.TestCase):
         self.assertIn("student_group='All Students'", _DISCIPLINE_WHERE)
         self.assertIn("gradelevel='All Grades'", _ABSENTEEISM_WHERE)
         self.assertFalse(_is_all_students_row({"student_group": "Female"}))
+
+    def test_school_name_matching(self):
+        schools = [
+            {"id": "academy", "name": "Renton Academy", "district_name": "Renton"},
+            {"id": "senior", "name": "Renton Senior High School", "district_name": "Renton"},
+        ]
+        exact, by_district = _build_name_index(schools)
+        for name in ("Renton High School", "Renton High School (Closed after 2024-25)"):
+            self.assertEqual(_lookup_school_id("Renton", name, exact, by_district), "senior")
+        self.assertEqual(_lookup_school_id("Renton", "Renton Academy", exact, by_district), "academy")
 
     def test_suspensionrate_column(self):
         self.assertAlmostEqual(_suspension_value({"suspensionrate": "3.2%"}), 0.032)

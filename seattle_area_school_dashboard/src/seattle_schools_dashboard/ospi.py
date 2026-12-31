@@ -299,6 +299,17 @@ def _fetch_csv(url: str, where: str = "") -> list[dict[str, str]]:
     return list(csv.DictReader(io.StringIO(data)))
 
 
+def _match_name(s: str) -> str:
+    """Normalised school name used for matching.
+
+    OSPI writes "Renton High School" where NCES has "Renton Senior High School", and
+    appends "(Closed after ...)" to schools that have since closed. Without this, the
+    token fallback below can hand one school's row to a namesake (Renton Academy).
+    """
+    s = re.sub(r"\(closed[^)]*\)", " ", s, flags=re.IGNORECASE)
+    return re.sub(r"\bsenior high\b", "high", _norm_name(s))
+
+
 def _build_name_index(
     schools: list[dict],
 ) -> tuple[dict[tuple[str, str], str], dict[str, list[tuple[str, str, str]]]]:
@@ -312,7 +323,7 @@ def _build_name_index(
     for school in schools:
         sid = school["id"]
         nd = _norm_name(school["district_name"])
-        ns = _norm_name(school["name"])
+        ns = _match_name(school["name"])
         exact[(nd, ns)] = sid
         content_tokens = frozenset(t for t in ns.split() if t not in _STOP_WORDS)
         by_district.setdefault(nd, []).append((sid, ns, content_tokens))
@@ -326,7 +337,7 @@ def _lookup_school_id(
     by_district: dict,
 ) -> str | None:
     nd = _norm_name(district_name)
-    ns = _norm_name(school_name)
+    ns = _match_name(school_name)
     sid = exact.get((nd, ns))
     if sid:
         return sid
