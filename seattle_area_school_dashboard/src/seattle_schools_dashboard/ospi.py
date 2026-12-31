@@ -290,6 +290,7 @@ def _total_enrollment_count(row: dict[str, str]) -> int | None:
 
 
 def _fetch_csv(url: str, where: str = "") -> list[dict[str, str]]:
+    """Download a dataset. Errors are not caught: carrying on would blank that data."""
     params = _SOCRATA_LIMIT
     if where:
         params += "&$where=" + urllib.parse.quote(where)
@@ -421,11 +422,7 @@ def fetch_ospi_metrics(
 
     for _label, url in ASSESSMENT_DATASETS:
         print(f"Fetching assessment data: {url}", file=sys.stderr)
-        try:
-            rows = _fetch_csv(url, _ASSESSMENT_WHERE)
-        except Exception as exc:
-            print(f"  WARNING: failed to fetch {url}: {exc}", file=sys.stderr)
-            continue
+        rows = _fetch_csv(url, _ASSESSMENT_WHERE)
 
         for row in rows:
             raw_district = row.get("districtname", "")
@@ -451,11 +448,7 @@ def fetch_ospi_metrics(
 
     for _label, url in GRADUATION_DATASETS:
         print(f"Fetching graduation data: {url}", file=sys.stderr)
-        try:
-            rows = _fetch_csv(url, _GRADUATION_WHERE)
-        except Exception as exc:
-            print(f"  WARNING: failed to fetch {url}: {exc}", file=sys.stderr)
-            continue
+        rows = _fetch_csv(url, _GRADUATION_WHERE)
 
         for row in rows:
             raw_district = row.get("districtname", "")
@@ -478,11 +471,7 @@ def fetch_ospi_metrics(
 
     for _label, url in SGP_DATASETS:
         print(f"Fetching SGP data: {url}", file=sys.stderr)
-        try:
-            rows = _fetch_csv(url, _SGP_WHERE)
-        except Exception as exc:
-            print(f"  WARNING: failed to fetch {url}: {exc}", file=sys.stderr)
-            continue
+        rows = _fetch_csv(url, _SGP_WHERE)
 
         for row in rows:
             raw_district = row.get("districtname", "")
@@ -538,11 +527,7 @@ def fetch_new_metrics(
     # ── Chronic absenteeism (SQSS datasets) ─────────────────────────────────
     for _label, url in CHRONIC_ABSENTEEISM_DATASETS:
         print(f"Fetching chronic absenteeism data: {url}", file=sys.stderr)
-        try:
-            rows = _fetch_csv(url, _ABSENTEEISM_WHERE)
-        except Exception as exc:
-            print(f"  WARNING: failed to fetch {url}: {exc}", file=sys.stderr)
-            continue
+        rows = _fetch_csv(url, _ABSENTEEISM_WHERE)
         _logged_cols = False
         for row in rows:
             if not _is_absenteeism_row(row):
@@ -565,11 +550,7 @@ def fetch_new_metrics(
     # Note: datalabel is NOT in the SoQL WHERE (causes 400) — filter in Python.
     for _label, url in DISCIPLINE_DATASETS:
         print(f"Fetching discipline data: {url}", file=sys.stderr)
-        try:
-            rows = _fetch_csv(url, _DISCIPLINE_WHERE)
-        except Exception as exc:
-            print(f"  WARNING: failed to fetch {url}: {exc}", file=sys.stderr)
-            continue
+        rows = _fetch_csv(url, _DISCIPLINE_WHERE)
         if rows:
             print(f"  INFO: discipline cols ({len(rows[0])} total): {list(rows[0].keys())}", file=sys.stderr)
         matched_rows = 0
@@ -597,11 +578,7 @@ def fetch_new_metrics(
     # WHERE clause pre-filters to gradelevel='All Grades'.
     for _label, url in ENGLISH_LEARNER_DATASETS:
         print(f"Fetching English Learner data: {url}", file=sys.stderr)
-        try:
-            all_rows = _fetch_csv(url, _ENROLLMENT_WHERE)
-        except Exception as exc:
-            print(f"  WARNING: failed to fetch {url}: {exc}", file=sys.stderr)
-            continue
+        all_rows = _fetch_csv(url, _ENROLLMENT_WHERE)
         matched_el = 0
         for row in all_rows:
             canonical = _norm_district(_row_district_name(row))
