@@ -379,6 +379,21 @@
       .flow-arrow { display: none; }
       aside .panel { position: static; max-height: none; }
     }
+    #year-view { display: grid; gap: 14px; min-width: 0; }
+    .bar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 14px; align-items: start; }
+    .bar-card { min-width: 0; }
+    .bar-card h3 { margin: 0 0 3px; font-size: .95rem; }
+    .bar-group { font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+    .bar-avg { font-size: .76rem; color: var(--muted); margin: 0 0 6px; }
+    .bar-avg i { display: inline-block; width: 22px; border-top: 3px dotted var(--ink); vertical-align: middle; margin-right: 5px; }
+    .no-data { background: #fbe6d4; color: #7a3a10; border-radius: 8px; padding: 6px 9px; font-size: .78rem; margin: 4px 0 8px; }
+    .bar-wrap { position: relative; height: 260px; }
+    .year-head h2 { margin: 0 0 3px; font-size: 1.05rem; }
+    .year-head p { margin: 0; font-size: .83rem; color: var(--muted); }
+    .district-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .8rem; }
+    .district-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; }
+    .table-scroll { overflow-x: auto; }
+    .mode-toggle { justify-self: center; font: inherit; font-size: .88rem; color: var(--ink); background: #fff; border: 1px solid rgba(27,35,48,.25); border-radius: 999px; padding: 11px 20px; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -413,6 +428,7 @@
 
           <hr class="sidebar-divider">
 
+          <div id="trend-controls" style="display:none">
           <span class="ctrl-label">Metric</span>
           <select id="metric-select"></select>
 
@@ -424,6 +440,7 @@
             <label class="log-row">
               <input type="checkbox" id="log-scale-checkbox"> Log scale
             </label>
+          </div>
           </div>
         </section>
       </aside>
@@ -442,18 +459,19 @@
             <div class="flow-step">
               <div class="flow-step-icon">📊</div>
               <div class="flow-step-num">Step 2</div>
-              <div class="flow-step-title">Choose a metric</div>
-              <div class="flow-step-desc">Enrollment, test scores, graduation rates, demographics, and more.</div>
+              <div class="flow-step-title">See every statistic</div>
+              <div class="flow-step-desc">Enrollment, test scores, graduation rates and more for 2023-2024.</div>
             </div>
             <div class="flow-arrow">›</div>
             <div class="flow-step">
               <div class="flow-step-icon">📈</div>
               <div class="flow-step-num">Step 3</div>
               <div class="flow-step-title">Compare to district</div>
-              <div class="flow-step-desc">See how your school performs relative to its district average over time.</div>
+              <div class="flow-step-desc">Each school is a bar. The dotted line is the district average.</div>
             </div>
           </div>
         </section>
+        <div id="year-view" style="display:none"></div>
         <section class="panel chart-panel" id="chart-panel" style="display:none">
           <div class="chart-header">
             <div>
@@ -478,7 +496,7 @@
             <div class="caption" id="selected-districts-caption"></div>
           </article>
           <article>
-            <div class="card-label">Current-year average</div>
+            <div class="card-label">Latest average</div>
             <div class="card-value" id="average-value">--</div>
             <div class="caption" id="average-caption"></div>
           </article>
@@ -503,6 +521,7 @@
             <tbody id="vs-district-body"></tbody>
           </table>
         </section>
+        <button type="button" class="mode-toggle" id="mode-toggle" style="display:none"></button>
       </section>
     </div>
   </main>
@@ -541,7 +560,17 @@
         yearWindow: dashboardData.initial_state.year_window || 10,
         logScale: false,
         schoolSearch: '',
+        mode: 'year',
       };
+      // Every chart in the main view uses this one school year. It does not roll forward on its own.
+      const BAR_YEAR = '2023-2024';
+      let barCharts = [];
+
+      document.getElementById('mode-toggle').addEventListener('click', () => {
+        state.mode = state.mode === 'year' ? 'trend' : 'year';
+        updateView();
+        document.querySelector('.layout').scrollIntoView();
+      });
 
       // Districts are derived from selected schools, never stored in state
       function getSelectedDistrictIds() {
@@ -807,11 +836,23 @@
 
       function updateView() {
         const hasSchools = state.selectedSchoolIds.size > 0;
+        if (!hasSchools) state.mode = 'year';
+        const trend = hasSchools && state.mode === 'trend';
+        const year = hasSchools && state.mode === 'year';
         document.getElementById('empty-hero').style.display      = hasSchools ? 'none' : '';
-        document.getElementById('chart-panel').style.display     = hasSchools ? '' : 'none';
-        document.getElementById('stats-cards').style.display     = hasSchools ? '' : 'none';
-        document.getElementById('vs-district-panel').style.display = hasSchools ? '' : 'none';
+        document.getElementById('year-view').style.display       = year ? '' : 'none';
+        document.getElementById('chart-panel').style.display     = trend ? '' : 'none';
+        document.getElementById('stats-cards').style.display     = trend ? '' : 'none';
+        document.getElementById('vs-district-panel').style.display = trend ? '' : 'none';
+        document.getElementById('trend-controls').style.display  = trend ? '' : 'none';
+        document.querySelector('.sidebar-divider').style.display = trend ? '' : 'none';
+        const toggle = document.getElementById('mode-toggle');
+        toggle.style.display = hasSchools ? '' : 'none';
+        toggle.textContent = trend ? `← Back to the ${BAR_YEAR} comparison` : 'Show trends over past years';
+        barCharts.forEach((c) => c.destroy());
+        barCharts = [];
         if (!hasSchools) return;
+        if (year) { renderYearView(); return; }
 
         const def = dashboardData.metrics[state.metricKey];
         document.getElementById('chart-title').textContent = def.label;
@@ -823,6 +864,229 @@
         updateSummaryCards(def);
         updateChart(def);
         updateVsDistrictTable(def);
+      }
+
+      // ── Single-year bar view ──────────────────────────────────────────────
+
+      // Weighted average over every school in the given districts, pooled together.
+      // Each school counts in proportion to its enrollment; enrollment itself is a plain average.
+      // Pre-K and special education schools are left out, as in the trend view.
+      function pooledDistrictAvg(districtIds, metricKey, year) {
+        let total = 0, weight = 0;
+        for (const school of dashboardData.schools) {
+          if (!districtIds.has(school.district_id)) continue;
+          if (school.school_level === 'Prekindergarten' || school.school_type === 'Special Education School') continue;
+          const rec = recordsBySchool[school.id]?.[year];
+          const val = rec?.[metricKey];
+          if (val === null || val === undefined) continue;
+          const w = metricKey === 'enrollment' ? 1 : rec.enrollment;
+          if (!w) continue;
+          total += val * w;
+          weight += w;
+        }
+        return weight ? total / weight : null;
+      }
+
+      function yearValue(schoolId, metricKey) {
+        return recordsBySchool[schoolId]?.[BAR_YEAR]?.[metricKey] ?? null;
+      }
+
+      function makeEl(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      function shortSchoolName(school, shown) {
+        let name = school.name
+          .replace(/(Elementary School|Elementary)$/, 'Elem')
+          .replace(/Middle School$/, 'MS')
+          .replace(/High School$/, 'HS')
+          .replace(/ School$/, '')
+          .trim();
+        if (name.length > 22) name = `${name.slice(0, 21)}…`;
+        if (shown.filter((s) => s.name === school.name).length > 1) name += ` (${school.district_name})`;
+        return name;
+      }
+
+      // Dotted average line, then each bar's value (or "no data").
+      function barOverlay() {
+        return {
+        id: 'barOverlay',
+        afterDatasetsDraw(c, _args, opts) {
+          const { ctx, chartArea, scales } = c;
+          ctx.save();
+          if (opts.average !== null) {
+            const y = scales.y.getPixelForValue(opts.average);
+            ctx.beginPath();
+            ctx.setLineDash([1, 6]);
+            ctx.lineCap = 'round';
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#1b2330';
+            ctx.moveTo(chartArea.left, y);
+            ctx.lineTo(chartArea.right, y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+          if (scales.x.width / opts.values.length >= 34) {
+            ctx.textAlign = 'center';
+            ctx.font = '11px "Trebuchet MS", sans-serif';
+            ctx.lineWidth = 4;
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = 'rgba(255,252,246,0.95)';
+            opts.values.forEach((v, i) => {
+              const x = scales.x.getPixelForValue(i);
+              let y = v === null ? chartArea.bottom - 8 : scales.y.getPixelForValue(v) - 6;
+              if (v !== null && opts.average !== null) {
+                const lineY = scales.y.getPixelForValue(opts.average);
+                if (lineY > y - 13 && lineY < y + 5) y = lineY - 6;
+              }
+              const text = v === null ? 'no data' : formatValue(v, opts.format);
+              ctx.fillStyle = v === null ? '#5f6b7a' : '#1b2330';
+              ctx.strokeText(text, x, y);
+              ctx.fillText(text, x, y);
+            });
+          }
+          ctx.restore();
+        }
+        };
+      }
+
+      function renderYearView() {
+        const host = document.getElementById('year-view');
+        host.textContent = '';
+        const selected = Array.from(state.selectedSchoolIds)
+          .map((id) => schoolById[id])
+          .sort((a, b) => a.name.localeCompare(b.name));
+        const shown = selected.slice(0, 8);
+        const districtIds = new Set(selected.map((s) => s.district_id));
+        const shownDistrictIds = new Set(shown.map((s) => s.district_id));
+        const districtNames = Array.from(districtIds).map((id) => districtById[id].name).sort();
+        const averageName = districtIds.size === 1
+          ? `${districtNames[0]} district average`
+          : `Average across ${districtNames.length} districts`;
+
+        const head = makeEl('div', 'year-head');
+        head.appendChild(makeEl('h2', '', `${BAR_YEAR} school year`));
+        const whose = districtIds.size === 1 ? districtNames[0] : districtNames.join(', ');
+        head.appendChild(makeEl('p', '', `Dotted line: average of all schools in ${whose}, weighted by enrollment. For the enrollment chart it is the average school size.`
+          + (selected.length > 8 ? ` Showing the first 8 of ${selected.length} selected schools.` : '')));
+        host.appendChild(head);
+
+        const legend = makeEl('div', 'district-legend');
+        shownDistrictIds.forEach((id) => {
+          const item = makeEl('span');
+          const swatch = makeEl('i');
+          swatch.style.background = palette[districtColorIndex[id] % palette.length];
+          item.append(swatch, districtById[id].name);
+          legend.appendChild(item);
+        });
+        host.appendChild(legend);
+
+        const grid = makeEl('div', 'bar-grid');
+        host.appendChild(grid);
+        const drawLater = [];
+
+        Object.entries(dashboardData.metrics).forEach(([key, def]) => {
+          const values = shown.map((s) => yearValue(s.id, key));
+          const missing = shown.filter((s, i) => values[i] === null);
+          const card = makeEl('section', 'panel bar-card');
+          card.dataset.metric = key;
+          card.append(makeEl('div', 'bar-group', def.category), makeEl('h3', '', def.label));
+          grid.appendChild(card);
+
+          if (missing.length === shown.length) {
+            const why = key === 'four_year_grad_rate' && shown.every((s) => s.school_level !== 'High')
+              ? ' Graduation rate is only reported for high schools.' : '';
+            card.appendChild(makeEl('p', 'no-data', `No ${BAR_YEAR} data is available for the selected schools.${why}`));
+            return;
+          }
+          if (missing.length) {
+            card.appendChild(makeEl('p', 'no-data', `No ${BAR_YEAR} data is available for ${missing.map((s) => s.name).join(', ')}.`));
+          }
+
+          const avg = pooledDistrictAvg(districtIds, key, BAR_YEAR);
+          const caption = makeEl('p', 'bar-avg');
+          caption.append(makeEl('i'), avg === null ? 'No district average is available.' : `${averageName}: ${formatValue(avg, def.format)}`);
+          card.appendChild(caption);
+
+          const wrap = makeEl('div', 'bar-wrap');
+          const canvas = makeEl('canvas');
+          canvas.setAttribute('role', 'img');
+          canvas.setAttribute('aria-label', `${def.label}, ${BAR_YEAR}. `
+            + shown.map((s, i) => `${s.name}: ${values[i] === null ? 'no data' : formatValue(values[i], def.format)}`).join('; ')
+            + `. ${averageName}: ${formatValue(avg, def.format)}.`);
+          wrap.appendChild(canvas);
+          card.appendChild(wrap);
+
+          drawLater.push(() => new Chart(canvas, {
+            type: 'bar',
+            data: {
+              labels: shown.map((s) => shortSchoolName(s, shown)),
+              datasets: [{
+                data: values,
+                backgroundColor: shown.map((s) => palette[districtColorIndex[s.district_id] % palette.length]),
+                borderRadius: 4,
+                maxBarThickness: 48,
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              animation: false,
+              layout: { padding: { top: 16 } },
+              plugins: {
+                legend: { display: false },
+                barOverlay: { average: avg, values, format: def.format },
+                tooltip: {
+                  callbacks: {
+                    title: (items) => shown[items[0].dataIndex].name,
+                    label: (item) => `${shown[item.dataIndex].district_name}: ${formatValue(item.raw, def.format)}`
+                  }
+                }
+              },
+              scales: {
+                x: { grid: { display: false }, ticks: { autoSkip: false, maxRotation: 50, font: { size: 11 } } },
+                y: {
+                  beginAtZero: true,
+                  suggestedMax: Math.min((Math.max(...values.filter((v) => v !== null), avg ?? 0) * 1.12) || 1,
+                    def.format === 'percent' ? 1 : Infinity),
+                  ticks: {
+                    maxTicksLimit: 5,
+                    callback: (v) => def.format === 'percent' ? `${+(v * 100).toFixed(1)}%` : v.toLocaleString()
+                  }
+                }
+              }
+            },
+            plugins: [barOverlay()]
+          }));
+        });
+
+        const details = makeEl('details', 'panel');
+        details.appendChild(makeEl('summary', '', 'Show all numbers as a table'));
+        const table = makeEl('table', 'vs-table');
+        const headRow = table.createTHead().insertRow();
+        ['Statistic', ...shown.map((s) => shortSchoolName(s, shown)), averageName]
+          .forEach((text) => headRow.appendChild(makeEl('th', '', text)));
+        const body = table.createTBody();
+        Object.entries(dashboardData.metrics).forEach(([key, def]) => {
+          const row = body.insertRow();
+          row.insertCell().textContent = def.label;
+          shown.forEach((s) => { row.insertCell().textContent = formatValue(yearValue(s.id, key), def.format); });
+          row.insertCell().textContent = formatValue(pooledDistrictAvg(districtIds, key, BAR_YEAR), def.format);
+        });
+        const scroll = makeEl('div', 'table-scroll');
+        scroll.appendChild(table);
+        details.appendChild(scroll);
+        host.appendChild(details);
+
+        if (typeof Chart === 'undefined') {
+          details.open = true;
+          head.appendChild(makeEl('p', 'no-data', 'Charts could not load (check network connection). The numbers are in the table below.'));
+          return;
+        }
+        drawLater.forEach((draw) => barCharts.push(draw()));
       }
 
       function updateChart(def) {
@@ -892,11 +1156,24 @@
         document.getElementById('chart-note').textContent = baseNote + covidNote;
       }
 
+      // Newest year in which any selected school has a value for the statistic, or null.
+      // One year for all schools, so the numbers compared side by side share a date.
+      function latestYearWithData(metricKey) {
+        const ids = Array.from(state.selectedSchoolIds);
+        return [...dashboardData.years].reverse().find((year) =>
+          ids.some((id) => (recordsBySchool[id]?.[year]?.[metricKey] ?? null) !== null)) ?? null;
+      }
+
+      // Says so when the year shown is older than the newest year in the data.
+      function olderYearNote(year) {
+        const newest = dashboardData.years[dashboardData.years.length - 1];
+        return year === newest ? '' : ` No ${newest} data yet for this statistic.`;
+      }
+
       function updateVsDistrictTable(def) {
-        const years = dashboardData.years.slice(-state.yearWindow);
-        const curYear = years[years.length - 1];
-        document.getElementById('vs-year-desc').textContent =
-          `Most recent year with data: ${curYear}`;
+        const curYear = latestYearWithData(state.metricKey);
+        document.getElementById('vs-year-desc').textContent = curYear
+          ? `${curYear} values.${olderYearNote(curYear)}` : '';
 
         // Precompute district averages for current year
         const districtAvgCache = {};
@@ -909,12 +1186,8 @@
         const schoolIds = Array.from(state.selectedSchoolIds)
           .sort((a, b) => schoolById[a].name.localeCompare(schoolById[b].name));
 
-        const allNull = schoolIds.every((id) => {
-          const rec = recordsBySchool[id]?.[curYear];
-          return !rec || rec[state.metricKey] === null || rec[state.metricKey] === undefined;
-        });
-        if (allNull) {
-          const msg = state.metricKey === 'four_year_grad_rate'
+        if (!curYear) {
+          const msg = state.metricKey === 'four_year_grad_rate' && schoolIds.every((id) => schoolById[id].school_level !== 'High')
             ? 'Graduation rate is only reported for high schools.'
             : 'No data available for the selected schools and metric.';
           tbody.innerHTML = `<tr><td colspan="4" style="padding:12px 8px;color:var(--muted);font-style:italic;">${msg}</td></tr>`;
@@ -971,7 +1244,7 @@
       function updateSummaryCards(def) {
         const selected = dashboardData.schools.filter((s) => state.selectedSchoolIds.has(s.id));
         const activeDistrictIds = getSelectedDistrictIds();
-        const curYear = dashboardData.years[dashboardData.years.length - 1];
+        const curYear = latestYearWithData(state.metricKey);
         const isEnrollmentMetric = state.metricKey === 'enrollment';
         let sumW = 0, sumE = 0, dataCount = 0;
         for (const s of selected) {
@@ -1001,13 +1274,13 @@
         document.getElementById('average-value').textContent = weightedAvg !== null
           ? formatValue(weightedAvg, def.format) : '--';
         document.getElementById('average-caption').textContent = dataCount
-          ? `Avg across ${dataCount} school${dataCount !== 1 ? 's' : ''} in ${curYear} (enrollment-weighted)`
+          ? `Avg across ${dataCount} school${dataCount !== 1 ? 's' : ''} in ${curYear} (${isEnrollmentMetric ? 'average school size' : 'enrollment-weighted'})`
           : 'No data for selection';
 
         document.getElementById('coverage-value').textContent =
           selected.length ? `${dataCount}/${selected.length}` : '--';
-        document.getElementById('coverage-caption').textContent =
-          `${def.label} coverage in ${curYear}`;
+        document.getElementById('coverage-caption').textContent = curYear
+          ? `${def.label} coverage in ${curYear}` : `No ${def.label} data for selection`;
       }
 
       function formatValue(value, format) {
