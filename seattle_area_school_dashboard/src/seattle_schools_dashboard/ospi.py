@@ -104,13 +104,15 @@ def _parse_pct_string(raw: str | None) -> float | None:
     # Patterns like "Suppressed: N<10", "<10%"
     if "Suppressed" in s or s.startswith("<"):
         return None
+    is_percent = s.endswith("%")
     s = s.rstrip("%")
     try:
         value = float(s)
     except ValueError:
         return None
-    # Values > 1 are percentages (0-100 scale); normalise to 0-1
-    if value > 1:
+    # A "%" suffix or a value over 1 means the 0-100 scale; normalise to 0-1.
+    # The suffix matters below 1: "0.94%" is 0.0094, not 0.94.
+    if is_percent or value > 1:
         return value / 100.0
     return value
 
@@ -159,11 +161,16 @@ _ABSENTEEISM_WHERE = (
     "organizationlevel='School'"
     " AND studentgrouptype='All Students'"
     " AND measure='Regular Attendance'"
+    " AND gradelevel='All Grades'"
 )
 # Discipline: fetch all school rows without studentgrouptype filter — different year
 # releases use 'All', 'All Students', or other values; filter to All rows in Python.
 _SUSPENSION_LABEL = "Short-Term Out-of-School Suspension Rate"
-_DISCIPLINE_WHERE = "organizationlevel='School'"
+_DISCIPLINE_WHERE = (
+    "organizationlevel='School'"
+    " AND student_group='All Students'"
+    " AND gradelevel='All'"  # discipline data says 'All', not 'All Grades'
+)
 # Enrollment datasets are wide-format (one row per school/gradelevel, EL count is a column).
 _ENROLLMENT_WHERE = "organizationlevel='School' AND gradelevel='All Grades'"
 
@@ -234,7 +241,7 @@ def _is_absenteeism_row(row: dict[str, str]) -> bool:
 
 def _is_all_students_row(row: dict[str, str]) -> bool:
     """Return True if this row represents all students (not a subgroup)."""
-    val = row.get("studentgrouptype", "").lower().strip()
+    val = (row.get("studentgrouptype") or row.get("student_group") or "").lower().strip()
     return val in ("all", "all students", "total", "all student groups", "")
 
 
@@ -292,6 +299,17 @@ def _fetch_csv(url: str, where: str = "") -> list[dict[str, str]]:
     return list(csv.DictReader(io.StringIO(data)))
 
 
+def _match_name(s: str) -> str:
+    """Normalised school name used for matching.
+
+    OSPI writes "Renton High School" where NCES has "Renton Senior High School", and
+    appends "(Closed after ...)" to schools that have since closed. Without this, the
+    token fallback below can hand one school's row to a namesake (Renton Academy).
+    """
+    s = re.sub(r"\(closed[^)]*\)", " ", s, flags=re.IGNORECASE)
+    return re.sub(r"\bsenior high\b", "high", _norm_name(s))
+
+
 def _build_name_index(
     schools: list[dict],
 ) -> tuple[dict[tuple[str, str], str], dict[str, list[tuple[str, str, str]]]]:
@@ -305,7 +323,7 @@ def _build_name_index(
     for school in schools:
         sid = school["id"]
         nd = _norm_name(school["district_name"])
-        ns = _norm_name(school["name"])
+        ns = _match_name(school["name"])
         exact[(nd, ns)] = sid
         content_tokens = frozenset(t for t in ns.split() if t not in _STOP_WORDS)
         by_district.setdefault(nd, []).append((sid, ns, content_tokens))
@@ -319,7 +337,7 @@ def _lookup_school_id(
     by_district: dict,
 ) -> str | None:
     nd = _norm_name(district_name)
-    ns = _norm_name(school_name)
+    ns = _match_name(school_name)
     sid = exact.get((nd, ns))
     if sid:
         return sid

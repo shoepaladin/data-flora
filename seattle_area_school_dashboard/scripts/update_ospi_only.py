@@ -1,8 +1,8 @@
-"""Patch site/dashboard-data.json with fresh OSPI metrics and regenerate index.html.
+"""Patch site/dashboard-data.json with fresh OSPI metrics.
 
 Skips the slow NCES download — reads the existing dashboard-data.json for NCES school
-data, fetches only OSPI assessment/graduation CSVs, merges them in, and rewrites both
-site/dashboard-data.json and site/index.html.
+data, fetches only OSPI assessment/graduation CSVs, merges them in, and rewrites
+site/dashboard-data.json. The page itself (site/index.html) is edited by hand.
 
 Usage:
     python scripts/update_ospi_only.py
@@ -17,7 +17,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from seattle_schools_dashboard.build import HTML_TEMPLATE
 from seattle_schools_dashboard.nces import METRIC_DEFINITIONS
 from seattle_schools_dashboard.ospi import fetch_ospi_metrics
 
@@ -51,11 +50,6 @@ def main() -> None:
     data_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     print("Written site/dashboard-data.json", file=sys.stderr)
 
-    (site_dir / "index.html").write_text(
-        HTML_TEMPLATE.replace("__DASHBOARD_DATA__", json.dumps(payload)),
-        encoding="utf-8",
-    )
-    print("Written site/index.html", file=sys.stderr)
     print("Done.", file=sys.stderr)
 
 
