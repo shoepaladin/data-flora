@@ -19,6 +19,8 @@ The page is plain HTML, CSS and JavaScript. It has no build step, server code, k
 | --- | --- |
 | `docs/` | The latest build. This is the whole website. |
 | `docs/index.html` | The page: layout, style and logic in one file |
+| `docs/how-it-works.html` | Plain-language explanation of how closeness is decided |
+| `docs/preview.png` | Picture shown when the site's link is shared |
 | `docs/data.json` | The 10,000 animals and the groups they belong to (about 1.5 MB, 0.6 MB compressed) |
 | `docs/sheets/` | Pictures saved with the page, 25 to a sheet, and `index.json` with authors and licences |
 | `data/animals-10000.csv` | The ranked list with views and full lineage, for opening in a spreadsheet |
@@ -130,7 +132,7 @@ cd pipeline
 - Steps 1, 2, 4, 6 and 7 can be stopped and run again. They continue where they left off.
 - Working files go in `work/`, which git ignores. Set `WORK` to put them elsewhere.
 - Step 4 ends by running `4b_missing.py`, which reads any shortlisted article the snapshot did not hold.
-- For a new snapshot, look up the latest date at https://dumps.wikimedia.org/enwiki/. Then change the `snapshot` date near the end of `5_build.py`, and the months named in `docs/index.html`.
+- For a new snapshot, look up the latest date at https://dumps.wikimedia.org/enwiki/. Then change the `snapshot` date near the end of `5_build.py`, and the months named in `docs/how-it-works.html`.
 - In a Claude Code cloud session, allow these hosts: `en.wikipedia.org`, `query.wikidata.org`, `dumps.wikimedia.org`, `commons.wikimedia.org`, `upload.wikimedia.org`.
 
 ### Pictures

@@ -2,7 +2,11 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Find Tree Cousins - Animal Kingdom</title>
-<meta name="claude:search" content="Compare two animals and see how they are related. Search and pick any two of the 10,000 most viewed animals on Wikipedia, trace both up the tree of life to the group they share, and rank the rest from closest to most distant. Phylogeny, taxonomy and lineage comparison tool.">
+<meta name="description" content="Pick any two animals and see how closely they are related.">
+<meta property="og:type" content="website"><meta property="og:title" content="Find Tree Cousins - Animal Kingdom">
+<meta property="og:description" content="Pick any two animals and see how closely they are related."><meta property="og:url" content="https://shoepaladin.github.io/data-flora/find-tree-cousins/">
+<meta property="og:image" content="https://shoepaladin.github.io/data-flora/find-tree-cousins/preview.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5563'/%3E%3Cpath d='M16 27V17M16 17L8 8M16 17L24 8' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%23ff6a4d'/%3E%3Ccircle cx='24' cy='8' r='4' fill='%232ba7c4'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700&family=Figtree:wght@400;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0c1f26);--ink:light-dark(#0d2b36,#e8f3f4);--soft:light-dark(#4b646d,#a3bcc2);--deep:light-dark(#0b5563,#0a3b47);--a:light-dark(#d5432b,#ff8a70);--b:light-dark(#0b6f86,#5cc6dc);--line:light-dark(#c9d8dc,#2b4852);--pale:light-dark(#e6f2f3,#12303a);--on:#fff}
@@ -10,7 +14,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Gabarito,system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
-h1{font-size:clamp(30px,5vw,46px)}h2{font-size:clamp(24px,3.4vw,32px)}h3{font-size:22px}
+h1{font-size:clamp(30px,5vw,46px)}.sub{font-size:19px;margin-top:6px}#note{margin-bottom:10px;font-weight:600}#note:empty{display:none}h2{font-size:clamp(24px,3.4vw,32px)}h3{font-size:22px}
 p{margin:0;max-width:68ch}button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
 :focus-visible{outline:3px solid var(--a);outline-offset:2px}
 .band{padding:clamp(22px,4vw,48px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
@@ -51,16 +55,12 @@ p{margin:0;max-width:68ch}button{font:inherit;color:inherit;cursor:pointer}a{col
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}details li{overflow-wrap:anywhere;font-size:14px}
 .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}.end a{font-size:14px;margin:2px 6px;display:inline-block;padding:6px 0}.tog{display:inline-flex;gap:10px;align-items:center;min-height:44px;margin-top:10px;font-weight:600;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--b)}.tiles .none,.tiles .ph{margin-bottom:0}h2,h3{overflow-wrap:anywhere}.ph .none{height:100%;aspect-ratio:auto}
 </style></head><body>
-<header class="band top"><div class="in"><a href="../" style="display:inline-block;padding:4px 0;margin-bottom:8px;text-decoration:none">← All sites</a><h1 id="title">How related are they?</h1>
+<header class="band top"><div class="in"><a href="../" style="display:inline-block;padding:4px 0;margin-bottom:8px;text-decoration:none">← All sites</a><h1>Find Tree Cousins</h1><p class="sub">How related are they?</p>
 <div class="pick"><div class="pair" id="pair"></div><p id="hint"></p>
 <div class="find"><input id="q" type="search" placeholder="Search names" aria-label="Search animals" autocomplete="off"><button id="luck">Surprise me</button></div><p id="msg" role="status"></p><div class="tiles" id="tiles"></div></div></div></header>
-<main><section class="band"><div class="in"><h2 id="say" tabindex="-1">Loading the animals…</h2><p id="why" style="margin-top:8px"></p><button class="st more" id="change" style="margin-top:12px;--c:var(--soft)">Change animals</button>
+<main><section class="band"><div class="in"><p id="note" role="status"></p><h2 id="say" tabindex="-1">Loading the animals…</h2><p id="why" style="margin-top:8px"></p><button class="st more" id="change" style="margin-top:12px;--c:var(--soft)">Change animals</button>
 <div class="meet" id="meet"></div><div id="fork" hidden><span class="stem"></span><span class="fork"></span></div><div class="legs" id="legs"></div><p id="gaps"></p></div></section>
-<section class="band"><div class="in how"><h2>How this decides who is closer</h2>
-<p>The tree is Wikipedia’s own classification, followed as it is. Nothing has been moved or corrected, so where Wikipedia is unusual or out of date, this page is too.</p>
-<p>The bottlenose dolphin is closer to the hippo than to cattle because the smallest group holding dolphin and hippo sits inside the smallest group holding dolphin and cattle. The number of steps is not used, because well-studied branches such as mammals have been split into many more named groups than others.</p>
-<p>The lines show only the main ranks: kingdom, phylum, class, order, family, genus and species. Wikipedia has many more groups in between. They still decide who is closer, but the only ones named here are the groups two animals share.</p>
-<p>These are the 10,000 animals whose English Wikipedia articles were viewed most in a typical month of 2026 (the middle of February, May, August and November). Some entries stand for a whole genus, such as the giraffe and most dinosaurs, or for an everyday name such as manta ray. Hybrids such as the mule sit in the genus Wikipedia gives them. Broader groups such as penguins or sharks are branches of the tree, so search for the group to see its members.</p>
+<section class="band"><div class="in how"><p><a href="how-it-works.html">How this decides who is closer</a></p>
 <details><summary>Picture credits and sources</summary><p>Classification comes from the English Wikipedia snapshot of <span id="snap"></span> (CC BY-SA 4.0). Group descriptions come from Wikipedia or are our own wording. Pictures come from Wikimedia Commons, some cropped to fit. Each picture’s author and licence are on its Commons page, linked from the animal’s card. The pictures saved with this page are:</p><ul id="cred"></ul></details></div></section></main>
 <script>{
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},
@@ -86,10 +86,11 @@ const ALIAS={cow:'cattle',cows:'cattle',bull:'cattle',ox:'cattle',oxen:'cattle',
 // everyday words that do not match one named group: [inside, but not inside]
 const KIND={fish:['Vertebrata','Tetrapoda'],snake:['Serpentes'],lizard:['Squamata','Serpentes'],monkey:['Simiiformes','Hominoidea'],toad:['Anura'],dinosaur:['Dinosauria','Aves'],whale:['Cetacea'],dolphin:['Delphinida','Phocoenidae'],worm:['Annelida']};
 let best=null;
-function find(q){const q1=ALIAS[q]||(q.length>3?q.replace(/([^s])s$/,'$1'):q),words=x=>x.split(/[^\p{L}]+/u),is=w=>w==q||w==q1||w==q1+'s',K=KIND[q1]&&KIND[q1][0]in at?KIND[q1]:null,hit=new Uint8Array(N.length);
+const squash=x=>x.replace(/[\s-]+/g,'');
+function find(q){const one=q.length>3?q.replace(/([^s])s$/,'$1'):q,q1=ALIAS[q]||ALIAS[one]||one,sq=squash(q1),words=x=>x.split(/[^\p{L}]+/u),is=w=>w==q||w==q1||w==q1+'s',K=KIND[q1]&&KIND[q1][0]in at?KIND[q1]:null,hit=new Uint8Array(N.length);
  // groups whose name matches, and everything inside them
  if(q1.length>2)N.forEach(n=>{hit[n.i]=K?(n.id==K[0]||(n.p>=0&&hit[n.p]))&&n.id!=K[1]:(n.p>=0&&hit[n.p])||[sci(n),n.name,n.pl].some(x=>x&&!x.includes(' and ')&&words(low(x)).some(is))});
- const score=s=>s.k==q||s.k==q1||s.ks==q?0:(s.k.includes(q1)&&words(s.k).some(is))||(q1.includes(' ')&&s.k.includes(q1))?1:hit[s.p]?2:s.k.startsWith(q1)?3:q1.length>2&&(s.k.includes(q1)||s.ks.includes(q1))?4:9;
+ const score=s=>s.k==q||s.k==q1||s.ks==q||squash(s.k)==sq?0:(s.k.includes(q1)&&words(s.k).some(is))||(q1.includes(' ')&&s.k.includes(q1))?1:hit[s.p]?2:q1!=sq&&squash(s.k).includes(sq)?3:s.k.startsWith(q1)?3:q1.length>2&&(s.k.includes(q1)||s.ks.includes(q1))?4:9;
  return S.map(s=>[score(s),s]).filter(x=>x[0]<9).sort((x,y)=>x[0]-y[0]||x[1].i-y[1].i)}
 let shown=40;
 function tiles(){const q=low($('q').value.trim()),h=q?find(q):S.map(s=>[1,s]);
@@ -127,9 +128,14 @@ function draw(){const[a,b]=sel,A=shared(a),B=shared(b),m=N[A[b.p]];
  if(m.text)C.append(el('p','',m.text));if(m.title)C.append(link(`Read about ${m.title.replace(/\s*\(.*/,'')} on Wikipedia`,wiki(m.title)));C.dataset.group=m.id;$('meet').replaceChildren(T,C);
  $('fork').hidden=false;$('legs').replaceChildren(...legs(a,b,m));$('gaps').textContent=[gaps(a),gaps(b),['Aves','Reptilia'].every(g=>[...document.querySelectorAll('#legs small,#legs b,#meet .trail small')].some(x=>x.textContent==g))?'Birds evolved from within the reptiles, but traditional ranks call both a class.':''].filter(Boolean).join(' ')}
 function jump(){$('say').scrollIntoView({block:'start'});$('say').focus({preventScroll:true})}
-function start(quiet){shown=40;$('q').value='';draw();try{history.replaceState(null,'','#'+sel.map(s=>encodeURIComponent(s.title)).join('&'))}catch(e){}if(!quiet)jump()}
-fetch('data.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{load(d);const T=Object.fromEntries(S.map(s=>[s.title,s]));let h=[];try{h=location.hash.slice(1).split('&').map(x=>T[decodeURIComponent(x)])}catch(e){}
- sel=h.length==2&&h[0]&&h[1]&&h[0]!=h[1]?h:[T['Common bottlenose dolphin'],T['Hippopotamus']].map((s,i)=>s||S[i]);
+function start(quiet){if(!quiet)$('note').textContent='';shown=40;$('q').value='';draw();try{history.replaceState(null,'','#'+sel.map(s=>encodeURIComponent(s.title)).join('&'))}catch(e){}if(!quiet)jump()}
+fetch('data.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{load(d);const T=Object.assign(Object.create(null),Object.fromEntries(S.map(s=>[s.title,s]))),
+ // the pair named in the address, or null if the address does not name two different animals we have
+ linked=()=>{try{const h=location.hash.slice(1).split('&').map(x=>T[decodeURIComponent(x)]);return h.length==2&&h[0]&&h[1]&&h[0]!=h[1]?h:null}catch(e){return null}},
+ BAD='That link does not name two different animals on this site, so ';
+ const first=linked();if(!first&&location.hash.length>1)$('note').textContent=BAD+'here is an example pair.';
+ sel=first||[T['Common bottlenose dolphin'],T['Hippopotamus']].map((s,i)=>s||S[i]);
+ onhashchange=()=>{const h=linked();if(h){$('note').textContent='';sel=h;start()}else $('note').textContent=BAD+'the pair has not changed.'};
  let w;$('q').oninput=()=>{clearTimeout(w);w=setTimeout(()=>{shown=40;tiles()},120)};
  $('q').onkeydown=e=>{if(e.key!='Enter'||!$('q').value.trim())return;clearTimeout(w);tiles();if(!best)$('msg').textContent=$('tiles').querySelector('button')?'Tap the one you want.':'';else if(sel.includes(best))$('msg').textContent=`${cap(the(best))} is already one of your picks.`;else{sel[slot]=best;start()}};
  $('change').onclick=()=>{scrollTo({top:0});$('pair').children[slot].focus({preventScroll:true})};

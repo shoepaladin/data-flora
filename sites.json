@@ -16,6 +16,8 @@
     "source": "find_tree_cousins/docs",
     "files": [
       "index.html",
+      "how-it-works.html",
+      "preview.png",
       "data.json",
       "sheets/*.jpg",
       "sheets/index.json"
