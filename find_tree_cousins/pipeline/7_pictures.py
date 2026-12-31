@@ -22,6 +22,7 @@ for k in range(0, len(todo), 50):
     for p in d["query"]["pages"]:
         if time.time() > end: print("time is up"); sys.exit()
         if "imageinfo" not in p: continue
+        if p["imageinfo"][0].get("extmetadata", {}).get("LicenseShortName", {}).get("value", "").startswith("GFDL"): continue   # GFDL needs its full text shipped with copies
         a = p["imageinfo"][0]; m = a.get("extmetadata", {}); raw = get(a["thumburl"].split("?")[0].replace("thumb.wikimedia.org", "upload.wikimedia.org")) if a.get("thumburl") else None
         if not raw: continue
         n = len(I) and max(v[0] * 25 + v[1] for v in I.values()) + 1; s, i = divmod(n, 25); f = S / f"{s}.png"

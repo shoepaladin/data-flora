@@ -6,8 +6,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5563'/%3E%3Cpath d='M16 27V17M16 17L8 8M16 17L24 8' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%23ff6a4d'/%3E%3Ccircle cx='24' cy='8' r='4' fill='%232ba7c4'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700&family=Figtree:wght@400;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1f26);--ink:light-dark(#0d2b36,#e8f3f4);--soft:light-dark(#4b646d,#a3bcc2);--deep:light-dark(#0b5563,#0a3b47);--a:light-dark(#d5432b,#ff8a70);--b:light-dark(#0b6f86,#5cc6dc);--line:light-dark(#c9d8dc,#2b4852);--pale:light-dark(#e6f2f3,#12303a);--on:#fff}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:#fff;--ink:#0d2b36;--soft:#4b646d;--deep:#0b5563;--a:#d5432b;--b:#0b6f86;--line:#c9d8dc;--pale:#e6f2f3;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1f26;--ink:#e8f3f4;--soft:#a3bcc2;--deep:#0a3b47;--a:#ff8a70;--b:#5cc6dc;--line:#2b4852;--pale:#12303a}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Gabarito,system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
@@ -16,6 +16,9 @@ p{margin:0;max-width:68ch}button{font:inherit;color:inherit;cursor:pointer}a{col
 :focus-visible{outline:3px solid var(--a);outline-offset:2px}
 .band{padding:clamp(22px,4vw,48px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
 .top{background:var(--deep);color:var(--on)}
+.top :focus-visible{outline-color:#fff}
+.how h2{margin-top:18px}.how a,.top a{display:inline-block;padding:10px 0}
+.tiles{padding:6px 6px 10px;margin:0 -6px}@media(max-width:600px){.tiles{grid-auto-columns:100px}}@media(max-width:359px){.end h3{font-size:16px}}
 .pick{display:grid;gap:10px;margin-top:20px}
 .pick p{font-weight:600}#msg:empty{display:none}
 .tiles{display:grid;grid-auto-flow:column;grid-auto-columns:112px;gap:8px;overflow-x:auto;padding-bottom:8px;align-items:start}
@@ -52,7 +55,7 @@ p{margin:0;max-width:68ch}button{font:inherit;color:inherit;cursor:pointer}a{col
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}details li{overflow-wrap:anywhere;font-size:14px}
 .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}.end a{font-size:14px;margin:2px 6px;display:inline-block;padding:6px 0}.tog{display:inline-flex;gap:10px;align-items:center;min-height:44px;margin-top:10px;font-weight:600;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--b)}.tiles .none,.tiles .ph{margin-bottom:0}h2,h3{overflow-wrap:anywhere}.ph .none{height:100%;aspect-ratio:auto}
 </style></head><body>
-<header class="band top"><div class="in"><a href="./">← Back to Find Tree Cousins</a><h1 style="margin-top:10px">How matching works</h1></div></header>
+<header class="band top"><div class="in"><a href="../">← All sites</a> &nbsp;·&nbsp; <a href="./">Back to Find Tree Cousins</a><h1 style="margin-top:10px">How matching works</h1></div></header>
 <main><section class="band"><div class="in how">
 <h2>The tree</h2>
 <p>The tree is Wikipedia’s own classification, followed as it is. Nothing has been moved or corrected, so where Wikipedia is unusual or out of date, this site is too.</p>

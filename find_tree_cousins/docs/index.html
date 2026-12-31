@@ -9,8 +9,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5563'/%3E%3Cpath d='M16 27V17M16 17L8 8M16 17L24 8' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%23ff6a4d'/%3E%3Ccircle cx='24' cy='8' r='4' fill='%232ba7c4'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700&family=Figtree:wght@400;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1f26);--ink:light-dark(#0d2b36,#e8f3f4);--soft:light-dark(#4b646d,#a3bcc2);--deep:light-dark(#0b5563,#0a3b47);--a:light-dark(#d5432b,#ff8a70);--b:light-dark(#0b6f86,#5cc6dc);--line:light-dark(#c9d8dc,#2b4852);--pale:light-dark(#e6f2f3,#12303a);--on:#fff}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:#fff;--ink:#0d2b36;--soft:#4b646d;--deep:#0b5563;--a:#d5432b;--b:#0b6f86;--line:#c9d8dc;--pale:#e6f2f3;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1f26;--ink:#e8f3f4;--soft:#a3bcc2;--deep:#0a3b47;--a:#ff8a70;--b:#5cc6dc;--line:#2b4852;--pale:#12303a}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Gabarito,system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
@@ -19,6 +19,9 @@ p{margin:0;max-width:68ch}button{font:inherit;color:inherit;cursor:pointer}a{col
 :focus-visible{outline:3px solid var(--a);outline-offset:2px}
 .band{padding:clamp(22px,4vw,48px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
 .top{background:var(--deep);color:var(--on)}
+.top :focus-visible{outline-color:#fff}
+.how h2{margin-top:18px}.how a,.top a{display:inline-block;padding:10px 0}
+.tiles{padding:6px 6px 10px;margin:0 -6px}@media(max-width:359px){.end h3{font-size:16px}}
 .pick{display:grid;gap:10px;margin-top:20px}
 .pick p{font-weight:600}#msg:empty{display:none}
 .tiles{display:grid;grid-auto-flow:column;grid-auto-columns:112px;gap:8px;overflow-x:auto;padding-bottom:8px;align-items:start}
@@ -54,6 +57,7 @@ p{margin:0;max-width:68ch}button{font:inherit;color:inherit;cursor:pointer}a{col
 .how{display:grid;gap:12px;margin-top:12px}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}details li{overflow-wrap:anywhere;font-size:14px}
 .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}.end a{font-size:14px;margin:2px 6px;display:inline-block;padding:6px 0}.tog{display:inline-flex;gap:10px;align-items:center;min-height:44px;margin-top:10px;font-weight:600;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--b)}.tiles .none,.tiles .ph{margin-bottom:0}h2,h3{overflow-wrap:anywhere}.ph .none{height:100%;aspect-ratio:auto}
+@media(max-width:600px){.tiles{grid-auto-columns:100px}}
 </style></head><body>
 <header class="band top"><div class="in"><a href="../" style="display:inline-block;padding:4px 0;margin-bottom:8px;text-decoration:none">← All sites</a><h1>Find Tree Cousins</h1><p class="sub">How related are they?</p>
 <div class="pick"><div class="pair" id="pair"></div><p id="hint"></p>
@@ -82,9 +86,9 @@ const sci=n=>n.id.replace(/\s*\(.*\)$|\/.*/,''),name=n=>n.name||sci(n),group=n=>
  the=s=>s.lower?'the '+s.id[0].toLowerCase()+s.id.slice(1):!s.hybrid&&!s.everyday&&(s.own||s.sci.split(' ')[0]==s.id)?s.id:'the '+s.id,path=s=>{const o=[];for(let n=s.p;n>=0;n=N[n].p)o.push(N[n]);return o};
 // for every group: the smallest group it shares with animal s (parents come first, so one pass is enough)
 function shared(s){const on=new Set(path(s).map(n=>n.i)),m=new Int32Array(N.length);N.forEach(n=>{m[n.i]=on.has(n.i)?n.i:m[n.p]});return m}
-const ALIAS={cow:'cattle',cows:'cattle',bull:'cattle',ox:'cattle',oxen:'cattle',bunny:'rabbit',bunnies:'rabbit',hen:'chicken',rooster:'chicken',mice:'mouse',geese:'goose',butterflies:'butterfly',flies:'fly',wolves:'wolf',people:'human',person:'human',man:'human','killer whale':'orca',foxes:'fox',finches:'finch',ladybug:'coccinellidae',ladybird:'coccinellidae',rhino:'rhinoceros',hippo:'hippopotamus',hippos:'hippopotamus',chimp:'chimpanzee',puma:'cougar','mountain lion':'cougar',panda:'giant panda','t rex':'tyrannosaurus','t. rex':'tyrannosaurus','t-rex':'tyrannosaurus',trex:'tyrannosaurus',octopuses:'octopus',octopi:'octopus',dolphins:'dolphin',buffaloes:'buffalo',fishes:'fish',seal:'pinnipedia',seals:'pinnipedia'};
+const ALIAS=Object.assign(Object.create(null),{cow:'cattle',cows:'cattle',bull:'cattle',ox:'cattle',oxen:'cattle',bunny:'rabbit',bunnies:'rabbit',hen:'chicken',rooster:'chicken',mice:'mouse',geese:'goose',butterflies:'butterfly',flies:'fly',wolves:'wolf',people:'human',person:'human',man:'human','killer whale':'orca',foxes:'fox',finches:'finch',ladybug:'coccinellidae',ladybird:'coccinellidae',rhino:'rhinoceros',hippo:'hippopotamus',hippos:'hippopotamus',chimp:'chimpanzee',puma:'cougar','mountain lion':'cougar',panda:'giant panda','t rex':'tyrannosaurus','t. rex':'tyrannosaurus','t-rex':'tyrannosaurus',trex:'tyrannosaurus',octopuses:'octopus',octopi:'octopus',dolphins:'dolphin',buffaloes:'buffalo',fishes:'fish',seal:'pinnipedia',seals:'pinnipedia'});
 // everyday words that do not match one named group: [inside, but not inside]
-const KIND={fish:['Vertebrata','Tetrapoda'],snake:['Serpentes'],lizard:['Squamata','Serpentes'],monkey:['Simiiformes','Hominoidea'],toad:['Anura'],dinosaur:['Dinosauria','Aves'],whale:['Cetacea'],dolphin:['Delphinida','Phocoenidae'],worm:['Annelida']};
+const KIND=Object.assign(Object.create(null),{fish:['Vertebrata','Tetrapoda'],snake:['Serpentes'],lizard:['Squamata','Serpentes'],monkey:['Simiiformes','Hominoidea'],toad:['Anura'],dinosaur:['Dinosauria','Aves'],whale:['Cetacea'],dolphin:['Delphinida','Phocoenidae'],worm:['Annelida']});
 let best=null;
 const squash=x=>x.replace(/[\s-]+/g,'');
 function find(q){const one=q.length>3?q.replace(/([^s])s$/,'$1'):q,q1=ALIAS[q]||ALIAS[one]||one,sq=squash(q1),words=x=>x.split(/[^\p{L}]+/u),is=w=>w==q||w==q1||w==q1+'s',K=KIND[q1]&&KIND[q1][0]in at?KIND[q1]:null,hit=new Uint8Array(N.length);
@@ -95,11 +99,10 @@ function find(q){const one=q.length>3?q.replace(/([^s])s$/,'$1'):q,q1=ALIAS[q]||
 let shown=40;
 function tiles(){const q=low($('q').value.trim()),h=q?find(q):S.map(s=>[1,s]);
  // Enter only picks when the choice is clear: the exact name, or the only match
- best=q&&h.length&&(h[0][0]==0||(h.length==1&&q.length>2))?h[0][1]:null;$('msg').textContent=q&&h.length>shown?`${h.length.toLocaleString('en')} matches, most viewed first.`:'';
+ best=q&&h.length&&(h[0][0]==0||(h.length==1&&q.length>2))?h[0][1]:null;$('msg').textContent=!q?'':!h.length?'No match among these 10,000 animals. Try another name.':h.length==1?'1 match':`${h.length.toLocaleString('en')} matches, most viewed first.`;
  $('tiles').replaceChildren(...h.slice(0,shown).map(([,s])=>{const t=el('button');t.append(img(s.pic,s.id),el('span','',s.id));t.firstChild.setAttribute('aria-hidden','true');t.disabled=sel.includes(s);
-  t.onclick=()=>{sel[slot]=s;start()};return t}));
- if(h.length>shown){const t=el('button');t.append(el('span','none','+'),el('span','','Show more'));t.onclick=()=>{const x=$('tiles').scrollLeft;shown+=40;tiles();$('tiles').scrollLeft=x};$('tiles').append(t)}
- if(!h.length)$('tiles').append(el('p','','No match among these 10,000 animals. Try another name.'))}
+  t.onclick=()=>{choose(s)};return t}));
+ if(h.length>shown){const t=el('button');t.append(el('span','none','+'),el('span','','Show more'));t.onclick=()=>{const x=$('tiles').scrollLeft;shown+=40;tiles();$('tiles').scrollLeft=x};$('tiles').append(t)}}
 // main ranks only; where a rank repeats (birds sit inside the class Reptilia) the group nearest the animal is used
 const main=p=>{const o={};p.forEach(n=>{if(KEY.includes(n.rank)&&!o[n.rank])o[n.rank]=n});return o};
 function step(n){const d=el('div','st');d.append(el('small','',cap(n.rank)),el('b','',name(n)));if(name(n)!=sci(n))d.append(el('small','',sci(n)));return d}
@@ -114,7 +117,7 @@ const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' or '+a.at(-1);
 function gaps(s){const o=main(path(s)),g=KEY.filter(k=>!o[k]);return g.length?`Wikipedia’s classification gives ${the(s)} no ${list(g)}.`:''}
 function draw(){const[a,b]=sel,A=shared(a),B=shared(b),m=N[A[b.p]];
  $('pair').replaceChildren(...sel.map((x,i)=>{const t=el('button','',x.id);t.setAttribute('aria-pressed',i==slot);t.onclick=()=>{slot=i;draw();$('q').focus()};return t}));
- $('hint').textContent=`Choosing a new animal replaces ${the(sel[slot])}. Tap the other name to replace that one instead.`;tiles();
+ $('hint').textContent=`Next pick replaces ${the(sel[slot])}. Tap a name above to change which.`;tiles();
  const whole=[a,b].find(s=>s.p==m.i&&m.rank=='genus'&&!s.sci.includes(' ')&&!s.hybrid&&!s.everyday),name2=[a,b].find(s=>s.covers&&s.covers.has((s==a?b:a).i)),part=whole==a?b:a;
  $('say').textContent=name2?`${cap(the(name2==a?b:a))} is one of the animals Wikipedia lists under “${name2.lower?low(name2.id):name2.id}”`:whole?`${cap(the(part))} belongs to the genus ${sci(m)}, the same genus as ${the(whole)}`:m.rank=='species'?`${cap(the(a))} and ${the(b)} belong to the same species, ${sci(m)}`:`${cap(the(a))} and ${the(b)} share the group ${group(m)}`;
  const n=S.filter(s=>N[A[s.p]].d<m.d).length;
@@ -127,6 +130,7 @@ function draw(){const[a,b]=sel,A=shared(a),B=shared(b),m=N[A[b.p]];
  if(!P.children.length)P.append(img(0,group(m)));
  if(m.text)C.append(el('p','',m.text));if(m.title)C.append(link(`Read about ${m.title.replace(/\s*\(.*/,'')} on Wikipedia`,wiki(m.title)));C.dataset.group=m.id;$('meet').replaceChildren(T,C);
  $('fork').hidden=false;$('legs').replaceChildren(...legs(a,b,m));$('gaps').textContent=[gaps(a),gaps(b),['Aves','Reptilia'].every(g=>[...document.querySelectorAll('#legs small,#legs b,#meet .trail small')].some(x=>x.textContent==g))?'Birds evolved from within the reptiles, but traditional ranks call both a class.':''].filter(Boolean).join(' ')}
+function choose(s){sel[slot]=s;slot=1-slot;start()}
 function jump(){$('say').scrollIntoView({block:'start'});$('say').focus({preventScroll:true})}
 function start(quiet){if(!quiet)$('note').textContent='';shown=40;$('q').value='';draw();try{history.replaceState(null,'','#'+sel.map(s=>encodeURIComponent(s.title)).join('&'))}catch(e){}if(!quiet)jump()}
 fetch('data.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{load(d);const T=Object.assign(Object.create(null),Object.fromEntries(S.map(s=>[s.title,s]))),
@@ -137,7 +141,7 @@ fetch('data.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).the
  sel=first||[T['Common bottlenose dolphin'],T['Hippopotamus']].map((s,i)=>s||S[i]);
  onhashchange=()=>{const h=linked();if(h){$('note').textContent='';sel=h;start()}else $('note').textContent=BAD+'the pair has not changed.'};
  let w;$('q').oninput=()=>{clearTimeout(w);w=setTimeout(()=>{shown=40;tiles()},120)};
- $('q').onkeydown=e=>{if(e.key!='Enter'||!$('q').value.trim())return;clearTimeout(w);tiles();if(!best)$('msg').textContent=$('tiles').querySelector('button')?'Tap the one you want.':'';else if(sel.includes(best))$('msg').textContent=`${cap(the(best))} is already one of your picks.`;else{sel[slot]=best;start()}};
+ $('q').onkeydown=e=>{if(e.key!='Enter'||!$('q').value.trim())return;clearTimeout(w);tiles();if(!best)$('msg').textContent=$('tiles').querySelector('button')?'Tap the one you want.':'';else if(sel.includes(best))$('msg').textContent=`${cap(the(best))} is already one of your picks.`;else choose(best)};
  $('change').onclick=()=>{scrollTo({top:0});$('pair').children[slot].focus({preventScroll:true})};
  // surprises come from the 1,000 best known
  $('luck').onclick=()=>{const p=()=>S[Math.random()*Math.min(1000,S.length)|0];let x=p(),y=p();while(y==x)y=p();sel=[x,y];slot=1;start()};

@@ -1,6 +1,6 @@
 # Handoff guide
 
-This folder holds everything needed to run, host, rebuild and change the animal comparison page. It is ready to become a GitHub repository. No repository, pull request or deployment has been made yet.
+This folder holds everything needed to run, host, rebuild and change the animal comparison page. It now lives in the `data-flora` repository, which publishes `docs/` through the root `sites.json` and GitHub Actions.
 
 ## 1. Start here
 
@@ -35,6 +35,8 @@ The page is plain HTML, CSS and JavaScript. It has no build step, server code, k
 | `CLAUDE.md` | Standing rules that Claude Code reads by itself |
 
 ## 3. Hosting on GitHub
+
+**Inside `data-flora`, do not follow the steps below.** Publishing from `/docs` would replace the whole multi-site deployment. Edit `docs/`, list new files in the root `sites.json`, and merge to `main`.
 
 1. Create an empty repository on GitHub.
 2. In this folder:
@@ -164,7 +166,7 @@ The test opens the page in Chrome and picks random pairs. For each pair it works
 
 - Classification, views and descriptions: English Wikipedia and Wikidata. Wikipedia text is CC BY-SA 4.0, so keep the credit on the page and share changes to that text under the same licence. Wikidata is public domain (CC0).
 - Pictures: Wikimedia Commons. Each has its own licence and author, linked from the animal's card.
-- No licence has been chosen for the code. Add a `LICENSE` file before inviting others to reuse it.
+- The code falls under the repository's MIT licence. The licence does not cover the Wikipedia text, the data or the pictures.
 
 ## 9. Ideas not built yet
 
