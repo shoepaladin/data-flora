@@ -89,6 +89,9 @@ class SuspensionParserTests(unittest.TestCase):
     def test_percentagevalue_column(self):
         self.assertAlmostEqual(_suspension_value({"percentagevalue": "5.7%"}), 0.057)
 
+    def test_percent_below_one(self):
+        self.assertAlmostEqual(_suspension_value({"disciplinerate": "0.94%"}), 0.0094)
+
     def test_suspensionrate_column(self):
         self.assertAlmostEqual(_suspension_value({"suspensionrate": "3.2%"}), 0.032)
 

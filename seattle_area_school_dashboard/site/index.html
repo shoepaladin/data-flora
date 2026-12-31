@@ -379,7 +379,10 @@
       .flow-arrow { display: none; }
       aside .panel { position: static; max-height: none; }
     }
-    #year-view { display: grid; gap: 14px; min-width: 0; }
+    #year-view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+    .main-stack { grid-template-columns: minmax(0, 1fr); }
+    @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+    .bar-hint { font-weight: 400; font-size: .78rem; color: var(--muted); }
     .bar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 14px; align-items: start; }
     .bar-card { min-width: 0; }
     .bar-card h3 { margin: 0 0 3px; font-size: .95rem; }
@@ -541,7 +544,7 @@
       const palette = [
         '#0f6c74','#c65a1e','#4f7f29','#7d4e9f',
         '#af405b','#3666b0','#8b6f18','#247b5f',
-        '#b54d7f','#1e7a5e','#8c6430',
+        '#d6249f','#4a3fd1','#6b7078',
       ];
       const districtColorIndex = Object.fromEntries(
         dashboardData.districts.map((d, i) => [d.id, i])
@@ -565,6 +568,13 @@
       // Every chart in the main view uses this one school year. It does not roll forward on its own.
       const BAR_YEAR = '2023-2024';
       let barCharts = [];
+      const BAR_HINTS = {
+        combined_frpl_share: 'low-income measure',
+        ela_growth_percentile: '50 = typical',
+        math_growth_percentile: '50 = typical',
+        chronic_absentee_rate: 'lower is better',
+        suspension_rate: 'lower is better',
+      };
 
       document.getElementById('mode-toggle').addEventListener('click', () => {
         state.mode = state.mode === 'year' ? 'trend' : 'year';
@@ -819,6 +829,7 @@
           const val = rec[metricKey];
           const enroll = rec.enrollment;
           if (val === null || val === undefined) continue;
+          if (!enroll) continue;
           if (isEnrollment) { sumW += val; sumE += 1; }
           else { if (!enroll) continue; sumW += val * enroll; sumE += enroll; }
         }
@@ -871,20 +882,24 @@
       // Weighted average over every school in the given districts, pooled together.
       // Each school counts in proportion to its enrollment; enrollment itself is a plain average.
       // Pre-K and special education schools are left out, as in the trend view.
+      // count = schools with a value; of = eligible schools on record that year.
       function pooledDistrictAvg(districtIds, metricKey, year) {
-        let total = 0, weight = 0;
+        let total = 0, weight = 0, count = 0, of = 0;
         for (const school of dashboardData.schools) {
           if (!districtIds.has(school.district_id)) continue;
           if (school.school_level === 'Prekindergarten' || school.school_type === 'Special Education School') continue;
           const rec = recordsBySchool[school.id]?.[year];
-          const val = rec?.[metricKey];
-          if (val === null || val === undefined) continue;
+          if (!rec) continue;
+          of++;
+          const val = rec[metricKey];
+          // a school with no students has no data to contribute
+          if (val === null || val === undefined || !rec.enrollment) continue;
           const w = metricKey === 'enrollment' ? 1 : rec.enrollment;
-          if (!w) continue;
           total += val * w;
           weight += w;
+          count++;
         }
-        return weight ? total / weight : null;
+        return { value: weight ? total / weight : null, count, of };
       }
 
       function yearValue(schoolId, metricKey) {
@@ -898,16 +913,20 @@
         return node;
       }
 
-      function shortSchoolName(school, shown) {
-        let name = school.name
+      function abbreviate(name) {
+        const short = name
           .replace(/(Elementary School|Elementary)$/, 'Elem')
           .replace(/Middle School$/, 'MS')
           .replace(/High School$/, 'HS')
           .replace(/ School$/, '')
           .trim();
-        if (name.length > 22) name = `${name.slice(0, 21)}…`;
-        if (shown.filter((s) => s.name === school.name).length > 1) name += ` (${school.district_name})`;
-        return name;
+        return short.length > 22 ? `${short.slice(0, 21)}…` : short;
+      }
+
+      function shortSchoolName(school, shown) {
+        const name = abbreviate(school.name);
+        const clash = shown.filter((s) => abbreviate(s.name) === name).length > 1;
+        return clash ? `${name} (${school.district_name})` : name;
       }
 
       // Dotted average line, then each bar's value (or "no data").
@@ -942,7 +961,8 @@
                 const lineY = scales.y.getPixelForValue(opts.average);
                 if (lineY > y - 13 && lineY < y + 5) y = lineY - 6;
               }
-              const text = v === null ? 'no data' : formatValue(v, opts.format);
+              const narrow = scales.x.width / opts.values.length < 48;
+              const text = v === null ? (narrow ? 'n/a' : 'no data') : formatValue(v, opts.format);
               ctx.fillStyle = v === null ? '#5f6b7a' : '#1b2330';
               ctx.strokeText(text, x, y);
               ctx.fillText(text, x, y);
@@ -970,7 +990,7 @@
         const head = makeEl('div', 'year-head');
         head.appendChild(makeEl('h2', '', `${BAR_YEAR} school year`));
         const whose = districtIds.size === 1 ? districtNames[0] : districtNames.join(', ');
-        head.appendChild(makeEl('p', '', `Dotted line: average of all schools in ${whose}, weighted by enrollment. For the enrollment chart it is the average school size.`
+        head.appendChild(makeEl('p', '', `Dotted line: average of all schools in ${whose}, weighted by enrollment. Pre-K and special education schools are not included.`
           + (selected.length > 8 ? ` Showing the first 8 of ${selected.length} selected schools.` : '')));
         host.appendChild(head);
 
@@ -993,7 +1013,9 @@
           const missing = shown.filter((s, i) => values[i] === null);
           const card = makeEl('section', 'panel bar-card');
           card.dataset.metric = key;
-          card.append(makeEl('div', 'bar-group', def.category), makeEl('h3', '', def.label));
+          const title = makeEl('h3', '', def.label);
+          if (BAR_HINTS[key]) title.appendChild(makeEl('span', 'bar-hint', ` · ${BAR_HINTS[key]}`));
+          card.append(makeEl('div', 'bar-group', def.category), title);
           grid.appendChild(card);
 
           if (missing.length === shown.length) {
@@ -1006,17 +1028,20 @@
             card.appendChild(makeEl('p', 'no-data', `No ${BAR_YEAR} data is available for ${missing.map((s) => s.name).join(', ')}.`));
           }
 
-          const avg = pooledDistrictAvg(districtIds, key, BAR_YEAR);
+          const pooled = pooledDistrictAvg(districtIds, key, BAR_YEAR);
+          const avg = pooled.value;
+          const label = key === 'enrollment' ? 'Average school size' : averageName;
           const caption = makeEl('p', 'bar-avg');
-          caption.append(makeEl('i'), avg === null ? 'No district average is available.' : `${averageName}: ${formatValue(avg, def.format)}`);
+          caption.append(makeEl('i'), avg === null ? 'No district average is available.'
+            : `${label}: ${formatValue(avg, def.format)} (${pooled.count} of ${pooled.of} schools)`);
           card.appendChild(caption);
 
           const wrap = makeEl('div', 'bar-wrap');
           const canvas = makeEl('canvas');
           canvas.setAttribute('role', 'img');
           canvas.setAttribute('aria-label', `${def.label}, ${BAR_YEAR}. `
-            + shown.map((s, i) => `${s.name}: ${values[i] === null ? 'no data' : formatValue(values[i], def.format)}`).join('; ')
-            + `. ${averageName}: ${formatValue(avg, def.format)}.`);
+            + shown.map((s, i) => `${s.name}, ${s.district_name}: ${values[i] === null ? 'no data' : formatValue(values[i], def.format)}`).join('; ')
+            + `. ${label}: ${formatValue(avg, def.format)}.`);
           wrap.appendChild(canvas);
           card.appendChild(wrap);
 
@@ -1074,7 +1099,9 @@
           const row = body.insertRow();
           row.insertCell().textContent = def.label;
           shown.forEach((s) => { row.insertCell().textContent = formatValue(yearValue(s.id, key), def.format); });
-          row.insertCell().textContent = formatValue(pooledDistrictAvg(districtIds, key, BAR_YEAR), def.format);
+          const pooled = pooledDistrictAvg(districtIds, key, BAR_YEAR);
+          row.insertCell().textContent = pooled.value === null ? '--'
+            : `${formatValue(pooled.value, def.format)} (${pooled.count} of ${pooled.of})`;
         });
         const scroll = makeEl('div', 'table-scroll');
         scroll.appendChild(table);
@@ -1167,7 +1194,7 @@
       // Says so when the year shown is older than the newest year in the data.
       function olderYearNote(year) {
         const newest = dashboardData.years[dashboardData.years.length - 1];
-        return year === newest ? '' : ` No ${newest} data yet for this statistic.`;
+        return year === newest ? '' : ` No ${newest} data for the selected schools.`;
       }
 
       function updateVsDistrictTable(def) {

@@ -11,6 +11,9 @@ enrollment chart, the average school size). Pre-K and special education schools 
 the average. A school with no 2023-2024 value is marked "no data"; other years are never
 substituted. A button at the bottom switches to trends over past years.
 
+Test score and growth averages are weighted by total enrollment, not by the number of students
+tested.
+
 The year is set by `BAR_YEAR` in `site/index.html` and does not change when data is refreshed.
 
 ## Districts

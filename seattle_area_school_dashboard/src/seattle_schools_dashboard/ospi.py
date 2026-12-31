@@ -104,13 +104,15 @@ def _parse_pct_string(raw: str | None) -> float | None:
     # Patterns like "Suppressed: N<10", "<10%"
     if "Suppressed" in s or s.startswith("<"):
         return None
+    is_percent = s.endswith("%")
     s = s.rstrip("%")
     try:
         value = float(s)
     except ValueError:
         return None
-    # Values > 1 are percentages (0-100 scale); normalise to 0-1
-    if value > 1:
+    # A "%" suffix or a value over 1 means the 0-100 scale; normalise to 0-1.
+    # The suffix matters below 1: "0.94%" is 0.0094, not 0.94.
+    if is_percent or value > 1:
         return value / 100.0
     return value
 
