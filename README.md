@@ -13,6 +13,9 @@ This collects and shows school information used to power GreatSchools.org. It co
 
 
 
+## Licences
+The MIT licence covers the code. Text, data and pictures under `find_tree_cousins/` come from Wikipedia, Wikidata and Wikimedia Commons and keep their own licences.
+
 ## Site layout
 The root page is a picker generated from `sites.json`. Each site is published at
 `https://shoepaladin.github.io/data-flora/<slug>/`.

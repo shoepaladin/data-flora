@@ -37,6 +37,13 @@ class AssembleSiteTests(unittest.TestCase):
         self.assertIn('href="./demo/"', picker)
         self.assertIn("A &amp; B", picker)
 
+    def test_expands_file_patterns(self) -> None:
+        (self.root / "src" / "img").mkdir()
+        (self.root / "src" / "img" / "a.jpg").write_bytes(b"x")
+        self.write(entry(files=["index.html", "img/*.jpg"]))
+        assemble(self.root, self.root / "_site")
+        self.assertTrue((self.root / "_site" / "demo" / "img" / "a.jpg").is_file())
+
     def test_rejects_bad_entries(self) -> None:
         cases = {
             "duplicate": [entry(), entry()],
@@ -44,6 +51,7 @@ class AssembleSiteTests(unittest.TestCase):
             "missing file": [entry(files=["index.html", "gone.json"])],
             "no index": [entry(files=["scratch.html"])],
             "outside source": [entry(files=["index.html", "../sites.json"])],
+            "empty pattern": [entry(files=["index.html", "*.png"])],
             "missing title": [entry(title="")],
         }
         for label, sites in cases.items():

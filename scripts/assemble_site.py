@@ -69,14 +69,28 @@ def load_sites(root: Path) -> list[dict]:
 
         if "index.html" not in site["files"]:
             raise ValueError(f"site {slug!r} must publish an index.html")
-        source = (root / site["source"]).resolve()
-        for name in site["files"]:
-            path = (source / name).resolve()
-            if not path.is_relative_to(root.resolve()) or not path.is_relative_to(source):
-                raise ValueError(f"site {slug!r}: {name!r} is outside its source folder")
-            if not path.is_file():
-                raise ValueError(f"site {slug!r}: {site['source']}/{name} does not exist")
+        expand_files(root, site)
     return sites
+
+
+def expand_files(root: Path, site: dict) -> list[str]:
+    """Turn a site's file list (names or patterns like sheets/*.jpg) into real files."""
+    slug = site["slug"]
+    source = (root / site["source"]).resolve()
+    if not source.is_relative_to(root.resolve()):
+        raise ValueError(f"site {slug!r}: source folder is outside the repository")
+    names: list[str] = []
+    for pattern in site["files"]:
+        if pattern.startswith("/") or ".." in Path(pattern).parts:
+            raise ValueError(f"site {slug!r}: {pattern!r} is outside its source folder")
+        matches = sorted(path for path in source.glob(pattern) if path.is_file())
+        if not matches:
+            raise ValueError(f"site {slug!r}: {site['source']}/{pattern} does not exist")
+        for path in matches:
+            if not path.resolve().is_relative_to(source):
+                raise ValueError(f"site {slug!r}: {pattern!r} is outside its source folder")
+            names.append(path.relative_to(source).as_posix())
+    return names
 
 
 def render_picker(sites: list[dict]) -> str:
@@ -97,7 +111,7 @@ def assemble(root: Path, output: Path) -> None:
         shutil.rmtree(output)
     output.mkdir(parents=True)
     for site in sites:
-        for name in site["files"]:
+        for name in expand_files(root, site):
             target = output / site["slug"] / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(root / site["source"] / name, target)
