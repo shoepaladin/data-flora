@@ -20,6 +20,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from seattle_schools_dashboard.ospi import (
     _absenteeism_value,
     _suspension_value,
+    _ABSENTEEISM_WHERE,
+    _DISCIPLINE_WHERE,
+    _is_all_students_row,
     fetch_new_metrics,
 )
 
@@ -91,6 +94,12 @@ class SuspensionParserTests(unittest.TestCase):
 
     def test_percent_below_one(self):
         self.assertAlmostEqual(_suspension_value({"disciplinerate": "0.94%"}), 0.0094)
+
+    def test_queries_take_only_all_grades_and_all_students(self):
+        self.assertIn("gradelevel='All'", _DISCIPLINE_WHERE)
+        self.assertIn("student_group='All Students'", _DISCIPLINE_WHERE)
+        self.assertIn("gradelevel='All Grades'", _ABSENTEEISM_WHERE)
+        self.assertFalse(_is_all_students_row({"student_group": "Female"}))
 
     def test_suspensionrate_column(self):
         self.assertAlmostEqual(_suspension_value({"suspensionrate": "3.2%"}), 0.032)

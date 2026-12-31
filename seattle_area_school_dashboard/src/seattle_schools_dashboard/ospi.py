@@ -161,11 +161,16 @@ _ABSENTEEISM_WHERE = (
     "organizationlevel='School'"
     " AND studentgrouptype='All Students'"
     " AND measure='Regular Attendance'"
+    " AND gradelevel='All Grades'"
 )
 # Discipline: fetch all school rows without studentgrouptype filter — different year
 # releases use 'All', 'All Students', or other values; filter to All rows in Python.
 _SUSPENSION_LABEL = "Short-Term Out-of-School Suspension Rate"
-_DISCIPLINE_WHERE = "organizationlevel='School'"
+_DISCIPLINE_WHERE = (
+    "organizationlevel='School'"
+    " AND student_group='All Students'"
+    " AND gradelevel='All'"  # discipline data says 'All', not 'All Grades'
+)
 # Enrollment datasets are wide-format (one row per school/gradelevel, EL count is a column).
 _ENROLLMENT_WHERE = "organizationlevel='School' AND gradelevel='All Grades'"
 
@@ -236,7 +241,7 @@ def _is_absenteeism_row(row: dict[str, str]) -> bool:
 
 def _is_all_students_row(row: dict[str, str]) -> bool:
     """Return True if this row represents all students (not a subgroup)."""
-    val = row.get("studentgrouptype", "").lower().strip()
+    val = (row.get("studentgrouptype") or row.get("student_group") or "").lower().strip()
     return val in ("all", "all students", "total", "all student groups", "")
 
 
