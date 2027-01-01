@@ -1,8 +1,26 @@
 import json
 from pathlib import Path
 
-from seattle_schools_dashboard.nces import METRIC_DEFINITIONS, build_dashboard_payload, utc_timestamp
-from seattle_schools_dashboard.ospi import fetch_new_metrics, fetch_ospi_metrics
+from seattle_schools_dashboard.nces import (
+    METRIC_DEFINITIONS, RETIRED_SCHOOL_IDS, build_dashboard_payload, utc_timestamp,
+)
+from seattle_schools_dashboard.ospi import (
+    EL_SAVED_YEARS, NEW_FIELDS, OSPI_FIELDS, fetch_new_metrics, fetch_ospi_metrics, merge_metrics,
+)
+
+
+def restore_saved_el(records: list[dict], data_path: Path) -> None:
+    """Carry over English learner values for the years OSPI's current files get wrong."""
+    if not data_path.exists():
+        return
+    saved = {
+        (RETIRED_SCHOOL_IDS.get(r["school_id"], r["school_id"]), r["year"]): r.get("english_learner_share")
+        for r in json.loads(data_path.read_text(encoding="utf-8"))["records"]
+        if r["year"] in EL_SAVED_YEARS
+    }
+    for record in records:
+        if record["year"] in EL_SAVED_YEARS:
+            record["english_learner_share"] = saved.get((record["school_id"], record["year"]))
 
 
 def build_site(project_root: Path) -> None:
@@ -16,25 +34,17 @@ def build_site(project_root: Path) -> None:
     new_metrics  = fetch_new_metrics(schools, project_root=project_root)
     ospi_new_metrics_pulled_at = utc_timestamp()
 
-    for record in nces_payload["records"]:
-        key = (record["school_id"], record["year"])
-        match     = ospi_metrics.get(key, {})
-        new_match = new_metrics.get(key, {})
-        record["ela_proficiency_rate"]          = match.get("ela_proficiency_rate")
-        record["math_proficiency_rate"]         = match.get("math_proficiency_rate")
-        record["four_year_grad_rate"]           = match.get("four_year_grad_rate")
-        record["ela_growth_percentile"]         = match.get("ela_growth_percentile")
-        record["math_growth_percentile"]        = match.get("math_growth_percentile")
-        record["chronic_absentee_rate"]         = new_match.get("chronic_absentee_rate")
-        record["suspension_rate"]               = new_match.get("suspension_rate")
-        record["english_learner_share"]         = new_match.get("english_learner_share")
+    records = nces_payload["records"]
+    restore_saved_el(records, site_dir / "dashboard-data.json")
+    merge_metrics(records, ospi_metrics, OSPI_FIELDS)
+    merge_metrics(records, new_metrics, NEW_FIELDS)
 
     initial_school_ids = nces_payload.pop("initial_school_ids")
 
     dashboard_payload = {
         **nces_payload,
         "title": "Seattle Area School Dashboard",
-        "subtitle": "Real NCES CCD build using the ten latest school-year releases from 2015-2016 through 2024-2025.",
+        "subtitle": f"Real NCES CCD build, {nces_payload['years'][0]} through {nces_payload['years'][-1]}.",
         "metrics": METRIC_DEFINITIONS,
         "source_pulled_at": {
             "nces": nces_payload["generated_at"],

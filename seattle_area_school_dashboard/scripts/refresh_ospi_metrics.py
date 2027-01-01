@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from seattle_schools_dashboard.nces import METRIC_DEFINITIONS, utc_timestamp  # noqa: E402
-from seattle_schools_dashboard.ospi import fetch_new_metrics  # noqa: E402
+from seattle_schools_dashboard.ospi import NEW_FIELDS, fetch_new_metrics, merge_metrics  # noqa: E402
 
 data_path = ROOT / "site" / "dashboard-data.json"
 
@@ -35,12 +35,7 @@ non_null = sum(
 )
 print(f"  {len(new_metrics)} school-year pairs, {non_null} non-null values")
 
-for record in payload["records"]:
-    key = (record["school_id"], record["year"])
-    match = new_metrics.get(key, {})
-    record["chronic_absentee_rate"] = match.get("chronic_absentee_rate")
-    record["suspension_rate"] = match.get("suspension_rate")
-    record["english_learner_share"] = match.get("english_learner_share")
+merge_metrics(payload["records"], new_metrics, NEW_FIELDS)
 
 payload["metrics"] = METRIC_DEFINITIONS
 payload.setdefault("source_pulled_at", {})["ospi_new_metrics"] = utc_timestamp()

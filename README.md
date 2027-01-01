@@ -11,7 +11,7 @@ Start at https://shoepaladin.github.io/data-flora/ and pick a site.
 ### Seattle Area Dashboard
 https://shoepaladin.github.io/data-flora/seattle-schools/
 
-This collects and shows school information used to power GreatSchools.org. It covers most of the public schools in the greater Seattle area and the school years 2015-16 through 2024-25.
+This collects and shows school information used to power GreatSchools.org. It covers most of the public schools in the greater Seattle area and the school years 2017-18 through 2025-26.
 
 ### Find Tree Cousins - Animal Kingdom
 https://shoepaladin.github.io/data-flora/find-tree-cousins/

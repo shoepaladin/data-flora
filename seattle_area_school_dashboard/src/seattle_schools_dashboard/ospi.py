@@ -12,10 +12,10 @@ from seattle_schools_dashboard.config import TARGET_DISTRICT_NAME_MAP
 
 
 ASSESSMENT_DATASETS = [
-    ("2014-15 to 2021-22", "https://data.wa.gov/resource/292v-tb9r.csv"),
-    ("2022-23", "https://data.wa.gov/resource/xh7m-utwp.csv"),
-    ("2023-24", "https://data.wa.gov/resource/x73g-mrqp.csv"),
-    ("2024-25", "https://data.wa.gov/resource/h5d9-vgwi.csv"),
+    ("2017-18", "https://data.wa.gov/resource/6jyb-uegt.csv"),
+    ("2018-19", "https://data.wa.gov/resource/4h5k-di3v.csv"),
+    ("2020-21", "https://data.wa.gov/resource/5ch8-ymne.csv"),
+    ("2021-22 onward", "https://data.wa.gov/resource/9fjj-2374.csv"),
 ]
 
 # Chronic Absenteeism — OSPI Report Card SQSS (School Quality & Student Success).
@@ -25,6 +25,7 @@ CHRONIC_ABSENTEEISM_DATASETS: list[tuple[str, str]] = [
     ("2022-23", "https://data.wa.gov/resource/hs5t-6yez.csv"),
     ("2023-24", "https://data.wa.gov/resource/q9gf-prrp.csv"),
     ("2024-25", "https://data.wa.gov/resource/f7j6-nk2h.csv"),
+    ("2025-26", "https://data.wa.gov/resource/5pzm-ence.csv"),
 ]
 
 # Discipline — short-term out-of-school suspension rate (OSPI Report Card Discipline).
@@ -37,10 +38,22 @@ DISCIPLINE_DATASETS = [
 # English Learner share — OSPI Report Card Enrollment, filtered to EL student group.
 # Enrollment datasets have one row per school/student-group combination.
 ENGLISH_LEARNER_DATASETS: list[tuple[str, str]] = [
-    ("2022-23", "https://data.wa.gov/resource/dij7-mbxg.csv"),
-    ("2023-24", "https://data.wa.gov/resource/q4ba-s3jc.csv"),
+    # 2022-23 (dij7-mbxg) and 2023-24 (q4ba-s3jc) are left out on purpose: see EL_SAVED_YEARS
     ("2024-25", "https://data.wa.gov/resource/2rwv-gs2e.csv"),
+    ("2025-26", "https://data.wa.gov/resource/wvqy-yp3m.csv"),
 ]
+
+# OSPI's December 2026 repost of these years shows 0 learners at dozens of schools that had
+# many (Stevenson Elementary: 52% to 0). Keep the values already in dashboard-data.json.
+EL_SAVED_YEARS = ("2022-2023", "2023-2024")
+
+# Record fields filled by fetch_ospi_metrics and fetch_new_metrics
+OSPI_FIELDS = (
+    "ela_proficiency_rate", "math_proficiency_rate",
+    "ela_participation_rate", "math_participation_rate",
+    "four_year_grad_rate", "ela_growth_percentile", "math_growth_percentile",
+)
+NEW_FIELDS = ("chronic_absentee_rate", "suspension_rate", "english_learner_share")
 
 # Non-English home language — % of students speaking a language other than English at home.
 # NOTE: The OSPI language dataset (g4qj-yi5j) is district-level only (no school name).
@@ -50,26 +63,25 @@ ENGLISH_LEARNER_DATASETS: list[tuple[str, str]] = [
 # ]
 
 GRADUATION_DATASETS = [
-    ("2016-17", "https://data.wa.gov/resource/ef3e-qpb8.csv"),
     ("2018-19", "https://data.wa.gov/resource/6iji-4nux.csv"),
     ("2019-20", "https://data.wa.gov/resource/gges-4vcv.csv"),
     ("2020-21", "https://data.wa.gov/resource/rrud-rd4u.csv"),
     ("2021-22", "https://data.wa.gov/resource/i23g-ymbg.csv"),
     ("2022-23", "https://data.wa.gov/resource/kigx-4b2d.csv"),
     ("2023-24", "https://data.wa.gov/resource/76iv-8ed4.csv"),
+    ("2024-25", "https://data.wa.gov/resource/isxb-523t.csv"),
+    ("2025-26", "https://data.wa.gov/resource/j8mi-eris.csv"),
 ]
 
 # Student Growth Percentile datasets — median SGP at school/subject/All-Grades level.
 # Not available 2019-20 through 2021-22 (COVID cancelled testing / OSPI stopped publishing).
 SGP_DATASETS = [
-    ("2014-15", "https://data.wa.gov/resource/7na8-mwsc.csv"),
-    ("2015-16", "https://data.wa.gov/resource/4rjj-n636.csv"),
-    ("2016-17", "https://data.wa.gov/resource/x7f4-cm3f.csv"),
     ("2017-18", "https://data.wa.gov/resource/ekki-gi8u.csv"),
     ("2018-19", "https://data.wa.gov/resource/uj4q-wr8d.csv"),
     ("2022-23", "https://data.wa.gov/resource/jum2-3mgi.csv"),
     ("2023-24", "https://data.wa.gov/resource/cxts-amj6.csv"),
     ("2024-25", "https://data.wa.gov/resource/hv7j-ib7g.csv"),
+    ("2025-26", "https://data.wa.gov/resource/248z-p6jd.csv"),
 ]
 
 _SOCRATA_LIMIT = "?$limit=5000000"
@@ -129,26 +141,29 @@ def _parse_sgp(raw: str, datreason: str = "") -> int | None:
         return None
 
 
+def _put(entry: dict, key: str, value) -> None:
+    """Store a value without letting a later empty row (e.g. a closed school) erase it."""
+    if value is not None or key not in entry:
+        entry[key] = value
+
+
 def _proficiency_value(row: dict[str, str]) -> float | None:
-    # 2022-23 schema
-    raw = row.get("percent_consistent_grade_level_knowledge_and_above")
-    # 2024-25 schema (column renamed); fall through if earlier column is absent or empty
-    if not raw:
-        raw = row.get("percent_consistent_grade")
-    # pre-2022-23 schema
-    if not raw:
-        raw = row.get("percentmetstandard")
-    return _parse_pct_string(raw)
+    """OSPI's published share of *tested* students who met standard.
+
+    Blank where OSPI withholds the score or publishes only a range.
+    """
+    return _parse_pct_string(row.get("percent_consistent_grade"))
 
 
 _ASSESSMENT_WHERE = (
     "organizationlevel='School'"
     " AND studentgrouptype='All'"
     " AND gradelevel='All Grades'"
+    " AND testadministration='SBAC'"  # Smarter Balanced; leaves out WA-AIM
 )
 _GRADUATION_WHERE = (
     "organizationlevel='School'"
-    " AND studentgrouptype='All'"
+    " AND studentgrouptype in('All','All Students')"
     " AND cohort='Four Year'"
 )
 # SGP uses 'AllStudents' (no space) unlike assessment which uses 'All'
@@ -300,6 +315,17 @@ def _fetch_csv(url: str, where: str = "") -> list[dict[str, str]]:
     return list(csv.DictReader(io.StringIO(data)))
 
 
+# Renamed schools: OSPI keeps the old name on past years (same state school code).
+_FORMER_NAMES = {
+    ("snoqualmie valley", "snoqualmie parent partnership program"): "meadowbrook school",
+    ("snoqualmie valley", "parent partnership program"): "meadowbrook school",
+    ("bainbridge island", "capt charles wilkes elem school"): "halilts elementary school",
+    ("seattle", "northgate elementary school"): "james baldwin elementary school",
+    ("bellevue", "evergreen transition program"): "central educational services",
+    ("bellevue", "career education options reengagement program"): "bellevue open doors reengagement",
+}
+
+
 def _match_name(s: str) -> str:
     """Normalised school name used for matching.
 
@@ -339,6 +365,7 @@ def _lookup_school_id(
 ) -> str | None:
     nd = _norm_name(district_name)
     ns = _match_name(school_name)
+    ns = _FORMER_NAMES.get((nd, ns), ns)
     sid = exact.get((nd, ns))
     if sid:
         return sid
@@ -376,6 +403,17 @@ def _expand_year(short: str) -> str:
 def _norm_district(raw: str) -> str | None:
     """Return canonical district name if raw district is in target list, else None."""
     return TARGET_DISTRICT_NAME_MAP.get(raw) or (raw if raw in _TARGET_DISTRICTS else None)
+
+
+def merge_metrics(records: list[dict], metrics: dict, fields: tuple[str, ...]) -> None:
+    """Copy fetched values into the records, leaving the EL years OSPI broke as they are."""
+    for record in records:
+        match = metrics.get((record["school_id"], record["year"]), {})
+        for field in fields:
+            if field == "english_learner_share" and record["year"] in EL_SAVED_YEARS:
+                record.setdefault(field, None)
+            else:
+                record[field] = match.get(field)
 
 
 def load_overrides(project_root: Path) -> dict[tuple[str, str], str]:
@@ -439,12 +477,16 @@ def fetch_ospi_metrics(
             year = _expand_year(row.get("schoolyear", ""))
             subject = row.get("testsubject", "")
             value = _proficiency_value(row)
+            # share of students expected to test who did; published even when the score is withheld
+            participation = _parse_pct_string(row.get("percent_participation"))
 
             entry = _get_or_create(sid, year)
             if subject == "ELA":
-                entry["ela_proficiency_rate"] = value
+                _put(entry, "ela_proficiency_rate", value)
+                _put(entry, "ela_participation_rate", participation)
             elif subject == "Math":
-                entry["math_proficiency_rate"] = value
+                _put(entry, "math_proficiency_rate", value)
+                _put(entry, "math_participation_rate", participation)
 
     for _label, url in GRADUATION_DATASETS:
         print(f"Fetching graduation data: {url}", file=sys.stderr)
@@ -467,7 +509,7 @@ def fetch_ospi_metrics(
             rate = _parse_pct_string(raw_rate)
 
             entry = _get_or_create(sid, year)
-            entry["four_year_grad_rate"] = rate
+            _put(entry, "four_year_grad_rate", rate)
 
     for _label, url in SGP_DATASETS:
         print(f"Fetching SGP data: {url}", file=sys.stderr)
@@ -491,9 +533,9 @@ def fetch_ospi_metrics(
 
             entry = _get_or_create(sid, year)
             if subject == "English Language Arts":
-                entry["ela_growth_percentile"] = sgp
+                _put(entry, "ela_growth_percentile", sgp)
             elif subject == "Math":
-                entry["math_growth_percentile"] = sgp
+                _put(entry, "math_growth_percentile", sgp)
 
     if unmatched:
         for district, school in sorted(unmatched):
@@ -544,7 +586,7 @@ def fetch_new_metrics(
             if value is None and not _logged_cols:
                 print(f"  INFO: SQSS cols sample: {list(row.keys())[:12]}", file=sys.stderr)
                 _logged_cols = True
-            _entry(sid, year)["chronic_absentee_rate"] = value
+            _put(_entry(sid, year), "chronic_absentee_rate", value)
 
     # ── Discipline (short-term out-of-school suspension) ─────────────────────
     # Note: datalabel is NOT in the SoQL WHERE (causes 400) — filter in Python.
@@ -569,12 +611,12 @@ def fetch_new_metrics(
                 continue
             year = _expand_year(_row_school_year(row))
             value = _suspension_value(row)
-            _entry(sid, year)["suspension_rate"] = value
+            _put(_entry(sid, year), "suspension_rate", value)
         print(f"  matched {matched_rows} suspension rows from {url}", file=sys.stderr)
 
     # ── English Learner share (Enrollment datasets, wide format) ─────────────
     # OSPI enrollment datasets are wide-format: one row per school/gradelevel with
-    # english_language_learners and all_students as direct columns (not separate rows).
+    # multilingual_learners (formerly english_language_learners) and all_students as columns.
     # WHERE clause pre-filters to gradelevel='All Grades'.
     for _label, url in ENGLISH_LEARNER_DATASETS:
         print(f"Fetching English Learner data: {url}", file=sys.stderr)
@@ -589,8 +631,13 @@ def fetch_new_metrics(
                 unmatched.add((canonical, _row_school_name(row)))
                 continue
             year = _expand_year(_row_school_year(row))
+            # OSPI renamed this column to multilingual_learners in December 2026.
+            # Stop if neither is there: a missing column must not read as 0%.
+            learners = row.get("multilingual_learners", row.get("english_language_learners"))
+            if learners is None:
+                raise ValueError(f"English learner column missing from {url}")
             try:
-                el = int(float(row.get("english_language_learners") or 0))
+                el = int(float(learners or 0))
                 total = int(float(row.get("all_students") or 0))
             except (ValueError, TypeError):
                 continue

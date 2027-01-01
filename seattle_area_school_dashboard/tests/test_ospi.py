@@ -8,7 +8,9 @@ from seattle_schools_dashboard.ospi import (
     _norm_name,
     _parse_pct_string,
     _parse_sgp,
+    _ASSESSMENT_WHERE,
     _proficiency_value,
+    _put,
     _expand_year,
     _build_name_index,
     _lookup_school_id,
@@ -105,53 +107,25 @@ class ParsePctStringTests(unittest.TestCase):
         self.assertAlmostEqual(_parse_pct_string("100%"), 1.0)
 
 
-class SchemaVersionDetectionTests(unittest.TestCase):
-    def test_old_schema_uses_percentmetstandard(self):
-        row = {"percentmetstandard": "45.0%"}
-        self.assertAlmostEqual(_proficiency_value(row), 0.45)
+class ProficiencyRuleTests(unittest.TestCase):
+    """Share of students expected to test who met standard, on every file layout."""
 
-    def test_new_schema_uses_percent_consistent(self):
-        row = {"percent_consistent_grade_level_knowledge_and_above": "62.3%"}
-        self.assertAlmostEqual(_proficiency_value(row), 0.623)
+    def test_uses_ospis_share_of_tested(self):
+        row = {"count_consistent_grade_level": "225", "count_of_students_expected": "321",
+               "percent_consistent_grade": "0.7978723404", "percent_participation": "0.8785046729"}
+        self.assertAlmostEqual(_proficiency_value(row), 0.7978723404)
 
-    def test_new_schema_takes_precedence(self):
-        row = {
-            "percent_consistent_grade_level_knowledge_and_above": "62.3%",
-            "percentmetstandard": "45.0%",
-        }
-        self.assertAlmostEqual(_proficiency_value(row), 0.623)
+    def test_hidden_score_is_none(self):
+        self.assertIsNone(_proficiency_value({"percent_consistent_grade": "", "dat": ">96.6%"}))
 
-    def test_2024_25_schema_uses_percent_consistent_grade(self):
-        row = {"percent_consistent_grade": "58.7%"}
-        self.assertAlmostEqual(_proficiency_value(row), 0.587)
+    def test_alternate_test_is_not_requested(self):
+        self.assertIn("testadministration='SBAC'", _ASSESSMENT_WHERE)
 
-    def test_new_schema_takes_precedence_over_2024_25(self):
-        row = {
-            "percent_consistent_grade_level_knowledge_and_above": "62.3%",
-            "percent_consistent_grade": "58.7%",
-        }
-        self.assertAlmostEqual(_proficiency_value(row), 0.623)
-
-    def test_suppressed_old_schema(self):
-        row = {"percentmetstandard": "*"}
-        self.assertIsNone(_proficiency_value(row))
-
-    def test_empty_string_column_falls_through_to_2024_25(self):
-        # Column exists in schema but is empty (Socrata backward-compat export).
-        # Must fall through to percent_consistent_grade, not return None.
-        row = {
-            "percent_consistent_grade_level_knowledge_and_above": "",
-            "percent_consistent_grade": "58.7%",
-        }
-        self.assertAlmostEqual(_proficiency_value(row), 0.587)
-
-    def test_empty_string_column_falls_through_to_old_schema(self):
-        row = {
-            "percent_consistent_grade_level_knowledge_and_above": "",
-            "percent_consistent_grade": "",
-            "percentmetstandard": "45.0%",
-        }
-        self.assertAlmostEqual(_proficiency_value(row), 0.45)
+    def test_empty_row_does_not_erase_a_value(self):
+        entry = {}
+        _put(entry, "four_year_grad_rate", 0.57)
+        _put(entry, "four_year_grad_rate", None)
+        self.assertEqual(entry["four_year_grad_rate"], 0.57)
 
 
 class JoinTests(unittest.TestCase):
@@ -226,8 +200,8 @@ class FetchOspiMetricsUnitTests(unittest.TestCase):
                 "schoolname": "Roosevelt High School",
                 "schoolyear": "2023-2024",
                 "testsubject": "ELA",
-                "percent_consistent_grade_level_knowledge_and_above": "71.0%",
-                "percentmetstandard": "",
+                "percent_consistent_grade": "0.71",
+                "percent_participation": "0.9",
             },
             {
                 "organizationlevel": "School",
@@ -237,8 +211,7 @@ class FetchOspiMetricsUnitTests(unittest.TestCase):
                 "schoolname": "Roosevelt High School",
                 "schoolyear": "2023-2024",
                 "testsubject": "Math",
-                "percent_consistent_grade_level_knowledge_and_above": "55.2%",
-                "percentmetstandard": "",
+                "percent_consistent_grade": "0.552",
             },
         ]
 
@@ -264,6 +237,8 @@ class FetchOspiMetricsUnitTests(unittest.TestCase):
         self.assertIn(key, result)
         self.assertAlmostEqual(result[key]["ela_proficiency_rate"], 0.71)
         self.assertAlmostEqual(result[key]["math_proficiency_rate"], 0.552)
+        self.assertAlmostEqual(result[key]["ela_participation_rate"], 0.9)
+        self.assertIsNone(result[key]["math_participation_rate"])
 
     def test_unmatched_school_not_in_result(self):
         from seattle_schools_dashboard import ospi as ospi_module
@@ -277,7 +252,7 @@ class FetchOspiMetricsUnitTests(unittest.TestCase):
                 "schoolname": "Nonexistent Academy XYZ",
                 "schoolyear": "2023-2024",
                 "testsubject": "ELA",
-                "percent_consistent_grade_level_knowledge_and_above": "60%",
+                "percent_consistent_grade": "0.71",
             },
         ]
 

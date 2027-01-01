@@ -86,12 +86,9 @@
     .main-stack { display: grid; gap: 14px; }
 
     /* Sidebar */
-    aside .panel {
-      position: sticky;
-      top: 20px;
-      max-height: calc(100vh - 40px);
-      overflow: visible;
-    }
+    aside { position: sticky; top: 20px; align-self: start; }
+    /* the search results drop down over the download box */
+    aside .panel:first-child { position: relative; z-index: 2; }
     aside .search-area {
       position: relative;
     }
@@ -182,7 +179,7 @@
       margin-top: 7px;
       border-radius: 11px;
       border: 1px solid var(--border);
-      background: rgba(255,255,255,0.96);
+      background: #fff;
       box-shadow: 0 4px 18px rgba(27,35,48,0.10);
       overflow: hidden;
     }
@@ -318,7 +315,6 @@
     }
 
     /* Chart */
-    .chart-panel { position: relative; padding-bottom: 28px; }
     .chart-header {
       display: flex;
       justify-content: space-between;
@@ -330,9 +326,10 @@
     .chart-header h2 { margin: 0 0 2px; font-size: 1rem; }
     .chart-desc { font-size: 0.8rem; color: var(--muted); }
     .chart-wrap { height: 380px; position: relative; }
+    @media (max-width: 600px) { .chart-wrap { height: 460px; } }
+    #chips-section { margin-top: 13px; }
     .footnote {
-      position: absolute;
-      bottom: 6px; left: 16px; right: 16px;
+      margin-top: 8px;
       font-size: 0.76rem;
       color: var(--muted);
       text-align: center;
@@ -377,7 +374,7 @@
       .stats { grid-template-columns: repeat(2,1fr); }
       .flow-steps { gap: 12px; }
       .flow-arrow { display: none; }
-      aside .panel { position: static; max-height: none; }
+      aside { position: static; }
     }
     #year-view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
     .main-stack { grid-template-columns: minmax(0, 1fr); }
@@ -391,12 +388,25 @@
     .bar-avg i { display: inline-block; width: 22px; border-top: 3px dotted var(--ink); vertical-align: middle; margin-right: 5px; }
     .no-data { background: #fbe6d4; color: #7a3a10; border-radius: 8px; padding: 6px 9px; font-size: .78rem; margin: 4px 0 8px; }
     .bar-wrap { position: relative; height: 260px; }
+    .link-button { display: block; font: inherit; font-size: .76rem; color: #13696f; background: none; border: 0; padding: 2px 0; margin: 0 0 6px; text-decoration: underline; cursor: pointer; }
+    dialog.participation { width: min(560px, calc(100vw - 24px)); max-height: 94vh; box-sizing: border-box; padding: 18px; border: 1px solid rgba(27,35,48,.2); border-radius: 14px; color: var(--ink); }
+    dialog.participation::backdrop { background: rgba(27,35,48,.45); }
+    dialog.participation h3 { margin: 0 0 6px; font-size: 1rem; }
+    dialog.participation p { margin: 0 0 10px; font-size: .8rem; color: var(--muted); }
+    dialog.participation h4 { margin: 0 0 3px; font-size: .9rem; }
+    dialog.participation .bar-wrap { height: 210px; margin-bottom: 10px; }
+    dialog.participation p.bar-avg { margin: 0; }
+    dialog.participation p.no-data { color: #7a3a10; }
     .year-head h2 { margin: 0 0 3px; font-size: 1.05rem; }
     .year-head p { margin: 0; font-size: .83rem; color: var(--muted); }
     .district-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .8rem; }
     .district-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; }
-    .table-scroll { overflow-x: auto; }
-    .mode-toggle { justify-self: center; font: inherit; font-size: .88rem; color: var(--ink); background: #fff; border: 1px solid rgba(27,35,48,.25); border-radius: 999px; padding: 11px 20px; cursor: pointer; }
+    .download-box { margin-top: 12px; }
+    .download-box a { display: block; margin-bottom: 6px; color: #13696f; font-weight: 600; font-size: .85rem; }
+    .download-box p { margin: 4px 0 0; font-size: .75rem; color: var(--muted); }
+    .hero-link { margin: 10px 0 0; }
+    .hero-link a { color: #13696f; font-weight: 600; font-size: .95rem; }
+    .dialog-close { justify-self: center; font: inherit; font-size: .88rem; color: var(--ink); background: #fff; border: 1px solid rgba(27,35,48,.25); border-radius: 999px; padding: 11px 20px; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -412,6 +422,7 @@
           &nbsp;·&nbsp; <a href="https://ospi.k12.wa.us/data-reporting" target="_blank" rel="noopener">OSPI</a>
           &nbsp;·&nbsp; <a href="https://github.com/shoepaladin/data-flora" target="_blank" rel="noopener">GitHub ↗</a>
         </p>
+        <p class="hero-link"><a id="mode-link" href="#trends"></a></p>
       </div>
       <div class="pill" id="build-meta"></div>
     </section>
@@ -446,10 +457,17 @@
           </div>
           </div>
         </section>
+        <section class="panel download-box">
+          <div id="download-links">
+            <a id="download-year" href="#"></a>
+            <a id="download-trend" href="#">Download trend data as csv</a>
+          </div>
+          <p id="download-note"></p>
+        </section>
       </aside>
       <section class="main-stack">
         <section class="panel empty-hero" id="empty-hero">
-          <h2>Find a school to get started</h2>
+          <h2 id="empty-title">Find a school to get started</h2>
           <p>Search for any school across all 11 Puget Sound districts.</p>
           <div class="flow-steps">
             <div class="flow-step">
@@ -463,7 +481,7 @@
               <div class="flow-step-icon">📊</div>
               <div class="flow-step-num">Step 2</div>
               <div class="flow-step-title">See every statistic</div>
-              <div class="flow-step-desc">Enrollment, test scores, graduation rates and more for 2023-2024.</div>
+              <div class="flow-step-desc">Enrollment, test scores, graduation rates and more for 2025-2026.</div>
             </div>
             <div class="flow-arrow">›</div>
             <div class="flow-step">
@@ -480,6 +498,7 @@
             <div>
               <h2 id="chart-title"></h2>
               <div class="chart-desc" id="chart-description"></div>
+              <button type="button" class="link-button" id="participation-link" style="display:none"></button>
             </div>
           </div>
           <div class="chart-wrap">
@@ -524,7 +543,6 @@
             <tbody id="vs-district-body"></tbody>
           </table>
         </section>
-        <button type="button" class="mode-toggle" id="mode-toggle" style="display:none"></button>
       </section>
     </div>
   </main>
@@ -563,23 +581,58 @@
         yearWindow: dashboardData.initial_state.year_window || 10,
         logScale: false,
         schoolSearch: '',
-        mode: 'year',
+        mode: location.hash === '#trends' ? 'trend' : 'year',
       };
       // Every chart in the main view uses this one school year. It does not roll forward on its own.
-      const BAR_YEAR = '2023-2024';
+      const BAR_YEAR = '2025-2026';
+      // secondary figure behind a link on each score card; not a chart of its own
+      const PARTICIPATION = {
+        ela_proficiency_rate: { key: 'ela_participation_rate', subject: 'ELA' },
+        math_proficiency_rate: { key: 'math_participation_rate', subject: 'math' },
+      };
+      const SCORE_OF = Object.fromEntries(Object.entries(PARTICIPATION).map(([score, p]) => [p.key, score]));
+      const participationDef = (subject) => ({
+        label: `Students who took the ${subject} test`,
+        format: 'percent',
+        description: `Share of students expected to take the Smarter Balanced ${subject} assessment who took it, as published by OSPI. 2020-21 tests were given in fall 2021.`,
+      });
+      const SECONDARY_METRICS = Object.fromEntries(
+        Object.values(PARTICIPATION).map((p) => [p.key, participationDef(p.subject)]));
+      const metricDef = () => dashboardData.metrics[state.metricKey] || SECONDARY_METRICS[state.metricKey];
+      const POINT_STYLES = ['circle', 'triangle', 'rect', 'rectRot', 'star', 'crossRot', 'rectRounded', 'cross'];
       let barCharts = [];
+      const CHARTS_FAILED = 'Charts could not load (check network connection). The csv downloads have the numbers.';
       const BAR_HINTS = {
         combined_frpl_share: 'low-income measure',
+        ela_proficiency_rate: 'met standard, of students tested',
+        math_proficiency_rate: 'met standard, of students tested',
         ela_growth_percentile: '50 = typical',
         math_growth_percentile: '50 = typical',
         chronic_absentee_rate: 'lower is better',
         suspension_rate: 'lower is better; OSPI withholds very low rates',
       };
 
-      document.getElementById('mode-toggle').addEventListener('click', () => {
-        state.mode = state.mode === 'year' ? 'trend' : 'year';
+      // The trend view has its own address (#trends), so the browser's back button works.
+      function setMode(mode) {
+        if (state.mode === mode) return;
+        state.mode = mode;
         updateView();
-        document.querySelector('.layout').scrollIntoView();
+      }
+      window.addEventListener('hashchange', () => setMode(location.hash === '#trends' ? 'trend' : 'year'));
+      function goTo(mode) {
+        setMode(mode);
+        location.hash = mode === 'trend' ? 'trends' : '';
+        window.scrollTo(0, 0);
+        if (!state.selectedSchoolIds.size) document.getElementById('school-search').focus();
+      }
+      document.getElementById('mode-link').addEventListener('click', (e) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return; // let the browser open a new tab
+        e.preventDefault();
+        goTo(state.mode === 'year' ? 'trend' : 'year');
+      });
+      document.getElementById('participation-link').addEventListener('click', () => {
+        state.metricKey = SCORE_OF[state.metricKey] || PARTICIPATION[state.metricKey].key;
+        updateView();
       });
 
       // Districts are derived from selected schools, never stored in state
@@ -631,11 +684,11 @@
             maintainAspectRatio: false,
             interaction: { mode: 'nearest', intersect: false },
             plugins: {
-              legend: { position: 'bottom' },
+              legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 9, boxHeight: 9 } },
               tooltip: {
                 callbacks: {
                   label: (ctx) => {
-                    const def = dashboardData.metrics[state.metricKey];
+                    const def = metricDef();
                     return `${ctx.dataset.label}: ${formatValue(ctx.raw, def.format)}`;
                   }
                 }
@@ -644,7 +697,7 @@
             scales: {
               y: {
                 type: 'linear',
-                ticks: { callback: (v) => formatAxisValue(v, dashboardData.metrics[state.metricKey].format) }
+                ticks: { callback: (v) => formatAxisValue(v, metricDef().format) }
               }
             }
           }
@@ -652,6 +705,28 @@
       } catch (e) {
         document.getElementById('chart-note').textContent = 'Chart could not load (check network connection).';
       }
+
+      const shortYear = (year) => `${year.slice(0, 5)}${year.slice(-2)}`; // 2025-2026 as 2025-26
+      function downloadCsv(years, filename) {
+        // the leading mark makes Excel read the file as UTF-8
+        const url = URL.createObjectURL(new Blob(['\ufeff' + dataAsCsv(years)], { type: 'text/csv;charset=utf-8' }));
+        const file = document.createElement('a');
+        file.href = url;
+        file.download = filename;
+        document.body.appendChild(file);
+        file.click();
+        file.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      }
+      document.getElementById('download-year').textContent = `Download ${shortYear(BAR_YEAR)} data as csv`;
+      document.getElementById('download-year').addEventListener('click', (e) => {
+        e.preventDefault();
+        downloadCsv([BAR_YEAR], `selected-schools-${shortYear(BAR_YEAR)}.csv`);
+      });
+      document.getElementById('download-trend').addEventListener('click', (e) => {
+        e.preventDefault();
+        downloadCsv(dashboardData.years, 'selected-schools-trend.csv');
+      });
 
       renderMetricSelect();
       renderRangeToggle();
@@ -786,7 +861,7 @@
         [5, 10].forEach((w) => {
           const btn = document.createElement('button');
           btn.className = state.yearWindow === w ? 'active' : 'ghost';
-          btn.textContent = `${w}-yr`;
+          btn.textContent = `${Math.min(w, dashboardData.years.length)}-yr`;
           btn.addEventListener('click', () => { state.yearWindow = w; renderRangeToggle(); updateView(); });
           container.appendChild(btn);
         });
@@ -847,9 +922,13 @@
 
       function updateView() {
         const hasSchools = state.selectedSchoolIds.size > 0;
-        if (!hasSchools) state.mode = 'year';
         const trend = hasSchools && state.mode === 'trend';
         const year = hasSchools && state.mode === 'year';
+        const count = state.selectedSchoolIds.size;
+        document.getElementById('download-links').style.display = hasSchools ? '' : 'none';
+        document.getElementById('download-note').textContent = hasSchools
+          ? `${count} selected school${count === 1 ? '' : 's'}. Trend data covers ${shortYear(dashboardData.years[0])} to ${shortYear(dashboardData.years[dashboardData.years.length - 1])}.`
+          : 'Pick a school to download its data as csv.';
         document.getElementById('empty-hero').style.display      = hasSchools ? 'none' : '';
         document.getElementById('year-view').style.display       = year ? '' : 'none';
         document.getElementById('chart-panel').style.display     = trend ? '' : 'none';
@@ -857,15 +936,22 @@
         document.getElementById('vs-district-panel').style.display = trend ? '' : 'none';
         document.getElementById('trend-controls').style.display  = trend ? '' : 'none';
         document.querySelector('.sidebar-divider').style.display = trend ? '' : 'none';
-        const toggle = document.getElementById('mode-toggle');
-        toggle.style.display = hasSchools ? '' : 'none';
-        toggle.textContent = trend ? `← Back to the ${BAR_YEAR} comparison` : 'Show trends over past years';
+        const wantsTrend = state.mode === 'trend';
+        const link = document.getElementById('mode-link');
+        link.href = wantsTrend ? '#' : '#trends';
+        link.textContent = wantsTrend ? `← Back to the ${BAR_YEAR} comparison` : 'See year-by-year trends →';
+        document.getElementById('empty-title').textContent =
+          wantsTrend ? 'Find a school to see its year-by-year trends' : 'Find a school to get started';
         barCharts.forEach((c) => c.destroy());
         barCharts = [];
         if (!hasSchools) return;
         if (year) { renderYearView(); return; }
 
-        const def = dashboardData.metrics[state.metricKey];
+        const def = metricDef();
+        document.getElementById('metric-select').value = SCORE_OF[state.metricKey] || state.metricKey;
+        const swap = document.getElementById('participation-link');
+        swap.style.display = PARTICIPATION[state.metricKey] || SCORE_OF[state.metricKey] ? '' : 'none';
+        swap.textContent = SCORE_OF[state.metricKey] ? '← Back to the scores' : 'How many students took the test?';
         document.getElementById('chart-title').textContent = def.label;
         document.getElementById('chart-description').textContent = def.description;
         const logSection = document.getElementById('log-scale-section');
@@ -904,6 +990,48 @@
 
       function yearValue(schoolId, metricKey) {
         return recordsBySchool[schoolId]?.[BAR_YEAR]?.[metricKey] ?? null;
+      }
+
+      function openParticipation(scoreKey, schools, districtIds, averageName) {
+        const { key, subject } = PARTICIPATION[scoreKey];
+        const dialog = makeEl('dialog', 'participation');
+        const heading = makeEl('h3', '', `Who took the ${subject} test, ${BAR_YEAR}`);
+        heading.id = 'participation-title';
+        dialog.setAttribute('aria-labelledby', heading.id);
+        dialog.append(heading, makeEl('p', '', 'The score counts only students who took the test. Where few did, read it with caution.'));
+
+        const drawLater = [
+          ['Students who took the test', key, SECONDARY_METRICS[key]],
+          ['Students who met the standard, of those who took it', scoreKey, dashboardData.metrics[scoreKey]],
+        ].map(([title, metric, def]) => {
+          const part = makeEl('section');
+          part.dataset.metric = metric;
+          part.appendChild(makeEl('h4', '', title));
+          dialog.appendChild(part);
+          return addBarChart(part, metric, def, schools, districtIds, averageName);
+        }).filter(Boolean);
+
+        const trendLink = makeEl('button', 'link-button', 'See this year by year');
+        trendLink.type = 'button';
+        trendLink.addEventListener('click', () => {
+          dialog.close();
+          state.metricKey = key;
+          goTo('trend');
+        });
+        dialog.appendChild(trendLink);
+
+        const close = makeEl('button', 'dialog-close', 'Close');
+        close.type = 'button';
+        close.addEventListener('click', () => dialog.close());
+        dialog.appendChild(close);
+        // a click on the dimmed backdrop lands on the dialog element itself
+        dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+        let charts = [];
+        dialog.addEventListener('close', () => { charts.forEach((c) => c.destroy()); dialog.remove(); });
+        document.body.appendChild(dialog);
+        dialog.showModal();
+        if (typeof Chart === 'undefined') heading.after(makeEl('p', 'no-data', CHARTS_FAILED));
+        else charts = drawLater.map((draw) => draw());
       }
 
       function makeEl(tag, className, text) {
@@ -973,6 +1101,104 @@
         };
       }
 
+      // Notes, average caption and bar chart for one statistic, added to host.
+      // Returns a function that draws the chart once host is on the page, or null if there is no data.
+      function addBarChart(host, key, def, shown, districtIds, averageName) {
+        const values = shown.map((s) => yearValue(s.id, key));
+        const missing = shown.filter((s, i) => values[i] === null);
+        if (missing.length === shown.length) {
+          const published = dashboardData.schools.some((s) => yearValue(s.id, key) !== null);
+          const why = !published ? ' OSPI has not published it for any school.'
+            : key === 'four_year_grad_rate' && shown.every((s) => s.school_level !== 'High')
+            ? ' Graduation rate is only reported for high schools.'
+            : key.endsWith('_growth_percentile') && shown.every((s) => s.school_level === 'High')
+            ? ' Growth is rarely reported for high schools.' : '';
+          host.appendChild(makeEl('p', 'no-data', `No ${BAR_YEAR} data is available for the selected schools.${why}`));
+          return null;
+        }
+        if (missing.length) {
+          host.appendChild(makeEl('p', 'no-data', `No ${BAR_YEAR} data is available for ${missing.map((s) => s.name).join(', ')}.`));
+        }
+
+        const pooled = pooledDistrictAvg(districtIds, key, BAR_YEAR);
+        const avg = pooled.value;
+        const label = key === 'enrollment' ? 'Average school size' : averageName;
+        const caption = makeEl('p', 'bar-avg');
+        caption.append(makeEl('i'), avg === null ? 'No district average is available.'
+          : `${label}: ${formatValue(avg, def.format)} (${pooled.count} of ${pooled.of} schools)`);
+        host.appendChild(caption);
+
+        const wrap = makeEl('div', 'bar-wrap');
+        const canvas = makeEl('canvas');
+        canvas.setAttribute('role', 'img');
+        canvas.setAttribute('aria-label', `${def.label}, ${BAR_YEAR}. `
+          + shown.map((s, i) => `${s.name}, ${s.district_name}: ${values[i] === null ? 'no data' : formatValue(values[i], def.format)}`).join('; ')
+          + `. ${label}: ${formatValue(avg, def.format)}.`);
+        wrap.appendChild(canvas);
+        host.appendChild(wrap);
+
+        return () => new Chart(canvas, {
+          type: 'bar',
+          data: {
+            labels: shown.map((s) => shortSchoolName(s, shown)),
+            datasets: [{
+              data: values,
+              backgroundColor: shown.map((s) => palette[districtColorIndex[s.district_id] % palette.length]),
+              borderRadius: 4,
+              maxBarThickness: 48,
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            layout: { padding: { top: 16 } },
+            plugins: {
+              legend: { display: false },
+              barOverlay: { average: avg, values, format: def.format },
+              tooltip: {
+                callbacks: {
+                  title: (items) => shown[items[0].dataIndex].name,
+                  label: (item) => `${shown[item.dataIndex].district_name}: ${formatValue(item.raw, def.format)}`
+                }
+              }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { autoSkip: false, maxRotation: 50, font: { size: 11 } } },
+              y: {
+                beginAtZero: true,
+                suggestedMax: Math.min((Math.max(...values.filter((v) => v !== null), avg ?? 0) * 1.12) || 1,
+                  def.format === 'percent' ? 1 : Infinity),
+                ticks: {
+                  maxTicksLimit: 5,
+                  callback: (v) => def.format === 'percent' ? `${+(v * 100).toFixed(1)}%` : v.toLocaleString()
+                }
+              }
+            }
+          },
+          plugins: [barOverlay()]
+        });
+      }
+
+      // One row per selected school and year, no averages. Shares are written as percentages.
+      function dataAsCsv(years) {
+        const stats = Object.entries({ ...dashboardData.metrics, ...SECONDARY_METRICS });
+        const cell = (v) => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
+        const lines = [['School', 'District', 'School level', 'School year',
+          ...stats.map(([, def]) => def.format === 'percent' ? `${def.label} (%)` : def.label)]];
+        for (const school of Array.from(state.selectedSchoolIds, (id) => schoolById[id]).sort((a, b) =>
+          a.district_name.localeCompare(b.district_name) || a.name.localeCompare(b.name))) {
+          for (const year of years) {
+            const rec = recordsBySchool[school.id]?.[year];
+            if (!rec) continue;
+            lines.push([school.name, school.district_name, school.school_level ?? '', year,
+              ...stats.map(([key, def]) => rec[key] === null || rec[key] === undefined ? ''
+                : def.format === 'percent' ? +(rec[key] * 100).toFixed(1) : rec[key])]);
+          }
+        }
+        return lines.map((line) => line.map(cell).join(',')).join('\r\n') + '\r\n';
+      }
+
       function renderYearView() {
         const host = document.getElementById('year-view');
         host.textContent = '';
@@ -1009,8 +1235,6 @@
         const drawLater = [];
 
         Object.entries(dashboardData.metrics).forEach(([key, def]) => {
-          const values = shown.map((s) => yearValue(s.id, key));
-          const missing = shown.filter((s, i) => values[i] === null);
           const card = makeEl('section', 'panel bar-card');
           card.dataset.metric = key;
           const title = makeEl('h3', '', def.label);
@@ -1018,99 +1242,20 @@
           card.append(makeEl('div', 'bar-group', def.category), title);
           grid.appendChild(card);
 
-          if (missing.length === shown.length) {
-            const why = key === 'four_year_grad_rate' && shown.every((s) => s.school_level !== 'High')
-              ? ' Graduation rate is only reported for high schools.' : '';
-            card.appendChild(makeEl('p', 'no-data', `No ${BAR_YEAR} data is available for the selected schools.${why}`));
-            return;
-          }
-          if (missing.length) {
-            card.appendChild(makeEl('p', 'no-data', `No ${BAR_YEAR} data is available for ${missing.map((s) => s.name).join(', ')}.`));
+          if (PARTICIPATION[key] && shown.some((s) => yearValue(s.id, PARTICIPATION[key].key) !== null)) {
+            const link = makeEl('button', 'link-button', 'How many students took the test?');
+            link.type = 'button';
+            link.setAttribute('aria-haspopup', 'dialog');
+            link.addEventListener('click', () => openParticipation(key, shown, districtIds, averageName));
+            card.appendChild(link);
           }
 
-          const pooled = pooledDistrictAvg(districtIds, key, BAR_YEAR);
-          const avg = pooled.value;
-          const label = key === 'enrollment' ? 'Average school size' : averageName;
-          const caption = makeEl('p', 'bar-avg');
-          caption.append(makeEl('i'), avg === null ? 'No district average is available.'
-            : `${label}: ${formatValue(avg, def.format)} (${pooled.count} of ${pooled.of} schools)`);
-          card.appendChild(caption);
-
-          const wrap = makeEl('div', 'bar-wrap');
-          const canvas = makeEl('canvas');
-          canvas.setAttribute('role', 'img');
-          canvas.setAttribute('aria-label', `${def.label}, ${BAR_YEAR}. `
-            + shown.map((s, i) => `${s.name}, ${s.district_name}: ${values[i] === null ? 'no data' : formatValue(values[i], def.format)}`).join('; ')
-            + `. ${label}: ${formatValue(avg, def.format)}.`);
-          wrap.appendChild(canvas);
-          card.appendChild(wrap);
-
-          drawLater.push(() => new Chart(canvas, {
-            type: 'bar',
-            data: {
-              labels: shown.map((s) => shortSchoolName(s, shown)),
-              datasets: [{
-                data: values,
-                backgroundColor: shown.map((s) => palette[districtColorIndex[s.district_id] % palette.length]),
-                borderRadius: 4,
-                maxBarThickness: 48,
-              }]
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              animation: false,
-              layout: { padding: { top: 16 } },
-              plugins: {
-                legend: { display: false },
-                barOverlay: { average: avg, values, format: def.format },
-                tooltip: {
-                  callbacks: {
-                    title: (items) => shown[items[0].dataIndex].name,
-                    label: (item) => `${shown[item.dataIndex].district_name}: ${formatValue(item.raw, def.format)}`
-                  }
-                }
-              },
-              scales: {
-                x: { grid: { display: false }, ticks: { autoSkip: false, maxRotation: 50, font: { size: 11 } } },
-                y: {
-                  beginAtZero: true,
-                  suggestedMax: Math.min((Math.max(...values.filter((v) => v !== null), avg ?? 0) * 1.12) || 1,
-                    def.format === 'percent' ? 1 : Infinity),
-                  ticks: {
-                    maxTicksLimit: 5,
-                    callback: (v) => def.format === 'percent' ? `${+(v * 100).toFixed(1)}%` : v.toLocaleString()
-                  }
-                }
-              }
-            },
-            plugins: [barOverlay()]
-          }));
+          const draw = addBarChart(card, key, def, shown, districtIds, averageName);
+          if (draw) drawLater.push(draw);
         });
-
-        const details = makeEl('details', 'panel');
-        details.appendChild(makeEl('summary', '', 'Show all numbers as a table'));
-        const table = makeEl('table', 'vs-table');
-        const headRow = table.createTHead().insertRow();
-        ['Statistic', ...shown.map((s) => shortSchoolName(s, shown)), averageName]
-          .forEach((text) => headRow.appendChild(makeEl('th', '', text)));
-        const body = table.createTBody();
-        Object.entries(dashboardData.metrics).forEach(([key, def]) => {
-          const row = body.insertRow();
-          row.insertCell().textContent = def.label;
-          shown.forEach((s) => { row.insertCell().textContent = formatValue(yearValue(s.id, key), def.format); });
-          const pooled = pooledDistrictAvg(districtIds, key, BAR_YEAR);
-          row.insertCell().textContent = pooled.value === null ? '--'
-            : `${formatValue(pooled.value, def.format)} (${pooled.count} of ${pooled.of})`;
-        });
-        const scroll = makeEl('div', 'table-scroll');
-        scroll.appendChild(table);
-        details.appendChild(scroll);
-        host.appendChild(details);
 
         if (typeof Chart === 'undefined') {
-          details.open = true;
-          head.appendChild(makeEl('p', 'no-data', 'Charts could not load (check network connection). The numbers are in the table below.'));
+          head.appendChild(makeEl('p', 'no-data', CHARTS_FAILED));
           return;
         }
         drawLater.forEach((draw) => barCharts.push(draw()));
@@ -1133,16 +1278,21 @@
         chart.data.labels = years;
 
         // School lines
+        // schools in one district share its color, so the marker shape tells them apart
+        const seenInDistrict = {};
         const datasets = schoolIds.map((id) => {
           const school = schoolById[id];
+          const nth = seenInDistrict[school.district_id] = (seenInDistrict[school.district_id] ?? -1) + 1;
           const color = palette[districtColorIndex[school.district_id] % palette.length];
           return {
-            label: school.name,
+            label: schoolIds.some((other) => other !== id && schoolById[other].name === school.name)
+              ? `${school.name} (${school.district_name})` : school.name,
             data: years.map((yr) => recordsBySchool[id]?.[yr]?.[state.metricKey] ?? null),
             borderColor: color,
             backgroundColor: color,
             borderWidth: 2.5,
-            pointRadius: 3,
+            pointStyle: POINT_STYLES[nth],
+            pointRadius: 5,
             tension: 0.2,
             spanGaps: false,
             order: 1,
@@ -1161,7 +1311,8 @@
             backgroundColor: 'transparent',
             borderWidth: 1.5,
             borderDash: [6, 4],
-            pointRadius: 0,
+            pointStyle: 'line',
+            pointRadius: 5, // a year with no neighbors has no line to show it
             tension: 0.2,
             spanGaps: false,
             order: 2,
@@ -1171,16 +1322,21 @@
         chart.data.datasets = datasets;
         chart.update();
 
-        const PROFICIENCY_METRICS = new Set(['ela_proficiency_rate', 'math_proficiency_rate']);
         const all = Array.from(state.selectedSchoolIds);
         const baseNote =
           all.length > schoolIds.length ? `Showing first 8 of ${all.length} selected schools.`
           : useLog ? 'Y-axis is logarithmic — hover to see values.'
           : def.format === 'percent' ? 'Missing values are left blank, not interpolated.'
           : '';
-        const covidNote = PROFICIENCY_METRICS.has(state.metricKey)
+        const covidNote = PARTICIPATION[state.metricKey] || SCORE_OF[state.metricKey]
           ? ' 2019–2020 data was not collected statewide (COVID).' : '';
-        document.getElementById('chart-note').textContent = baseNote + covidNote;
+        // the average is weighted by enrollment, so a year without enrollment has none
+        const noAverage = state.metricKey === 'enrollment' ? [] : years.filter((yr) =>
+          datasets.some((d) => d.data[years.indexOf(yr)] !== null)
+          && !dashboardData.schools.some((s) => recordsBySchool[s.id]?.[yr]?.enrollment));
+        const averageNote = noAverage.length
+          ? ` No district average for ${noAverage.join(' or ')}: enrollment is missing.` : '';
+        document.getElementById('chart-note').textContent = baseNote + covidNote + averageNote;
       }
 
       // Newest year in which any selected school has a value for the statistic, or null.

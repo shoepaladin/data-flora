@@ -25,6 +25,11 @@ class DashboardPageTests(unittest.TestCase):
         present = set(re.findall(r'\bid="([^"]+)"', self.page))
         self.assertEqual(looked_up - present, set())
 
+    def test_settings_come_before_the_first_draw(self) -> None:
+        # a const declared after renderAll() runs is not ready yet and stops the page mid-draw
+        after = self.page.split("\n      renderAll();\n", 1)[1]
+        self.assertEqual(re.findall(r"^      (?:const|let) (\w+)", after, re.M), [])
+
     @unittest.skipUnless(shutil.which("node"), "node is not installed")
     def test_inline_script_parses(self) -> None:
         script = re.search(r"<script>(.*)</script>", self.page, re.S).group(1)
