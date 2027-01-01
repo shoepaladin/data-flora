@@ -16,7 +16,7 @@ This collects and shows school information used to power GreatSchools.org. It co
 ### Find Tree Cousins - Animal Kingdom
 https://shoepaladin.github.io/data-flora/find-tree-cousins/
 
-Pick any two of the 10,000 most viewed animals on Wikipedia and see the smallest group they share. The site's [How matching works](https://shoepaladin.github.io/data-flora/find-tree-cousins/how-it-works.html) page explains the comparison. Its data is fixed and does not refresh.
+List two or three of the 10,000 most viewed animals on Wikipedia and see the smallest groups they share, and which two are the closer relatives. The site's [How matching works](https://shoepaladin.github.io/data-flora/find-tree-cousins/how-it-works.html) page explains the comparison. Its data is fixed and does not refresh.
 
 ## Wikipedia data and disclaimer
 Find Tree Cousins is built on data from Wikipedia and its sister projects:

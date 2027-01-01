@@ -54,7 +54,7 @@ The page is plain HTML, CSS and JavaScript. It has no build step, server code, k
 
 GitHub Pages needs a public repository on free plans. Any other static host works too: upload the contents of `docs/`. No file is close to GitHub's 100 MB limit.
 
-A comparison can be shared by its address, for example `#Lion&Wolf` at the end.
+A comparison can be shared by its address, for example `#Lion&Wolf` or `#Lion&Wolf&Human` at the end. It takes two or three animals.
 
 ### What the page loads from elsewhere
 
@@ -98,15 +98,21 @@ If Wikipedia names no place, the animal is left out. We never choose one ourselv
 
 ### Who is closer
 
-Two animals share a chain of groups from Animalia downward. The deepest group they share decides closeness. If dolphin and hippo share a smaller group than dolphin and cow, and that smaller group sits inside the larger one, the hippo is closer.
+Any two animals share a chain of groups from Animalia downward. The deepest group they share decides closeness. If dolphin and hippo share a smaller group than dolphin and cow, and that smaller group sits inside the larger one, the hippo is closer.
 
 The number of steps between animals is never used. Mammals and dinosaurs have been divided into many more named groups than worms, so counting steps would only measure how much each branch has been studied.
 
-The page shows only this relationship: the shared group and the line from it to each animal. Earlier versions also listed the closest other animals. The owner asked for that section to be removed on 30 December 2026.
+With three animals, each pair is compared this way. The pair with the deepest shared group is drawn together and the third splits off earlier. If no smaller group holds just two of them, the page says Wikipedia's tree does not tell, as with the dog, wolf and coyote. That means unknown, not equally related.
+
+The page shows only this relationship: the shared groups and the line from them to each animal. Earlier versions also listed the closest other animals. The owner asked for that section to be removed on 30 December 2026.
 
 ### What is shown
 
-Only the seven main ranks appear, plus the shared group. In-between groups still decide closeness. Where a rank repeats, the one nearest the animal is used, so a hawk's class is Aves although Wikipedia places birds inside Reptilia. If Wikipedia gives no order or family, the page says so.
+The reader builds a list of up to three animals, and the tree changes only when Compare is pressed. Three is the maximum for now: the owner put off longer lists on 1 January 2027.
+
+Each animal is one coloured strand. Strands run side by side while the animals share a group. Strand length, and left or right, mean nothing. Notes under the tree cover hybrids, everyday names, extinct animals, and animals that Wikipedia hangs straight from a much larger group.
+
+Only the seven main ranks appear, plus the shared groups. In-between groups still decide closeness. Where a rank repeats, the one nearest the animal is used, so a hawk's class is Aves although Wikipedia places birds inside Reptilia. If Wikipedia gives no order or family, the page says so.
 
 ## 5. Refreshing the data
 
@@ -148,7 +154,7 @@ npm install
 CHROME=/usr/bin/google-chrome node tests/check.js 300 screenshots
 ```
 
-The test opens the page in Chrome and picks random pairs. For each pair it works out the shared group, and how many animals are further away, again from the full lineages in the CSV, which the page does not use. It also checks that nothing is too wide for a phone. The last run had 300 pairs, 0 wrong and 0 too wide.
+The test opens the page in Chrome and picks random sets of three. For each set it works out the closest two and both shared groups again from the full lineages in the CSV, which the page does not use. It then removes one animal and checks the remaining two, including how many animals are further away. It also checks that nothing is too wide for a phone, and that the list, the × buttons and Compare behave. Set `OFFLINE=1` where Wikimedia is blocked.
 
 ## 7. Known limits
 
