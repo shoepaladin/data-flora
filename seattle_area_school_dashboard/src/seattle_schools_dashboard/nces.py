@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import csv
+import http.client
 import json
 import platform
 import shutil
@@ -19,7 +20,12 @@ from seattle_schools_dashboard.config import TARGET_DISTRICT_NAME_MAP, TARGET_ST
 LOOKUP_URL = "https://nces.ed.gov/ccd/datatables/api/Lookup/"
 FILE_API_TEMPLATE = "https://nces.ed.gov/ccd/datatables/api/File/2/7/{school_year_id}/0/0/0"
 NCES_BASE_URL = "https://nces.ed.gov"
+STALL_SECONDS = 60  # give up on a connection that sends nothing for this long
 LATEST_YEAR_COUNT = 10
+FIRST_SCHOOL_YEAR = "2017-2018"  # earlier years are not supported
+# One program under two federal IDs: fold the retired ID into the active one, or state
+# results (matched by name) land on whichever ID comes last.
+RETIRED_SCHOOL_IDS = {"530771003741": "530771002635"}  # Cascade Parent Partnership Program, Seattle
 DIRECTORY_COMPONENT = "Directory"
 MEMBERSHIP_COMPONENT = "Membership"
 LUNCH_COMPONENT = "Lunch Program Eligibility"
@@ -101,75 +107,75 @@ METRIC_DEFINITIONS = {
         "label": "Male share",
         "category": "Sex",
         "format": "percent",
-        "description": "Male share of enrollment using the NCES membership file with adult education removed. Note: in 2015-16 (row-based NCES schema) sex is counted independently of race; in later years it is derived from race-by-sex columns, so students with unspecified race may be undercounted in male/female and overrepresented in 'sex not specified'.",
+        "description": "Male share of enrollment using the NCES membership file with adult education removed. Sex is derived from race-by-sex columns, so students with unspecified race may be undercounted in male/female and overrepresented in 'sex not specified'.",
     },
     "sex_not_specified_share": {
         "label": "Sex not specified",
         "category": "Sex",
         "format": "percent",
-        "description": "Share of enrollment with sex not specified. In years using the wide NCES schema (2016-17 onward) this is a residual that includes students whose race is also unspecified, so it may be slightly overstated relative to 2015-16.",
+        "description": "Share of enrollment with sex not specified. This is a residual that includes students whose race is also unspecified, so it may be slightly overstated.",
     },
     "american_indian_alaska_native_share": {
         "label": "American Indian or Alaska Native",
         "category": "Race/Ethnicity",
         "format": "percent",
-        "description": "Race/ethnicity share from the NCES membership file with adult education removed. 'Race not specified' is an explicit category in 2015-16 and a residual in later years; small discontinuities at the 2015-16/2016-17 boundary are a schema artifact, not a real demographic shift.",
+        "description": "Race/ethnicity share from the NCES membership file with adult education removed.",
     },
     "asian_share": {
         "label": "Asian share",
         "category": "Race/Ethnicity",
         "format": "percent",
-        "description": "Race/ethnicity share from the NCES membership file with adult education removed. 'Race not specified' is an explicit category in 2015-16 and a residual in later years; small discontinuities at the 2015-16/2016-17 boundary are a schema artifact, not a real demographic shift.",
+        "description": "Race/ethnicity share from the NCES membership file with adult education removed.",
     },
     "black_african_american_share": {
         "label": "Black or African American",
         "category": "Race/Ethnicity",
         "format": "percent",
-        "description": "Race/ethnicity share from the NCES membership file with adult education removed. 'Race not specified' is an explicit category in 2015-16 and a residual in later years; small discontinuities at the 2015-16/2016-17 boundary are a schema artifact, not a real demographic shift.",
+        "description": "Race/ethnicity share from the NCES membership file with adult education removed.",
     },
     "hispanic_latino_share": {
         "label": "Hispanic/Latino share",
         "category": "Race/Ethnicity",
         "format": "percent",
-        "description": "Race/ethnicity share from the NCES membership file with adult education removed. 'Race not specified' is an explicit category in 2015-16 and a residual in later years; small discontinuities at the 2015-16/2016-17 boundary are a schema artifact, not a real demographic shift.",
+        "description": "Race/ethnicity share from the NCES membership file with adult education removed.",
     },
     "native_hawaiian_pacific_islander_share": {
         "label": "Native Hawaiian or Pacific Islander",
         "category": "Race/Ethnicity",
         "format": "percent",
-        "description": "Race/ethnicity share from the NCES membership file with adult education removed. 'Race not specified' is an explicit category in 2015-16 and a residual in later years; small discontinuities at the 2015-16/2016-17 boundary are a schema artifact, not a real demographic shift.",
+        "description": "Race/ethnicity share from the NCES membership file with adult education removed.",
     },
     "two_or_more_races_share": {
         "label": "Two or more races",
         "category": "Race/Ethnicity",
         "format": "percent",
-        "description": "Race/ethnicity share from the NCES membership file with adult education removed. 'Race not specified' is an explicit category in 2015-16 and a residual in later years; small discontinuities at the 2015-16/2016-17 boundary are a schema artifact, not a real demographic shift.",
+        "description": "Race/ethnicity share from the NCES membership file with adult education removed.",
     },
     "white_share": {
         "label": "White share",
         "category": "Race/Ethnicity",
         "format": "percent",
-        "description": "Race/ethnicity share from the NCES membership file with adult education removed. 'Race not specified' is an explicit category in 2015-16 and a residual in later years; small discontinuities at the 2015-16/2016-17 boundary are a schema artifact, not a real demographic shift.",
+        "description": "Race/ethnicity share from the NCES membership file with adult education removed.",
     },
     "race_not_specified_share": {
         "label": "Race not specified",
         "category": "Race/Ethnicity",
         "format": "percent",
-        "description": "Share of enrollment with race/ethnicity not specified. In 2015-16 this is an explicit NCES-reported category; in 2016-17 onward it is computed as enrollment minus the sum of the seven identified-race counts, so it absorbs any rounding or suppression gaps.",
+        "description": "Share of enrollment with race/ethnicity not specified. Computed as enrollment minus the sum of the seven identified-race counts, so it absorbs any rounding or suppression gaps.",
     },
     "ela_proficiency_rate": {
         "label": "ELA proficiency",
         "category": "Assessment",
         "format": "percent",
-        "description": "Share of tested students meeting or exceeding standard on the Smarter Balanced ELA assessment (OSPI). 2019-20 statewide testing was cancelled (COVID). 2020-21 statewide participation was ~54% — well below the 95% federal threshold — so individual school values may not be representative. OSPI changed the reporting label from 'percent met standard' to 'percent consistent grade-level knowledge' in 2022-23; the underlying Smarter Balanced cut scores are unchanged.",
-        "caveat_years": {"2020-2021": "Low test participation (~54% statewide). Values may not be representative."},
+        "description": "Share of tested students who met standard on the Smarter Balanced ELA assessment, as published on OSPI's Report Card. Students who did not test are not counted. Blank where OSPI withholds the score or publishes only a range. 2019-20 statewide testing was cancelled (COVID). 2020-21 scores come from tests given in fall 2021 (91% of students statewide took them), so compare that year with care. OSPI changed the reporting label from 'percent met standard' to 'percent consistent grade-level knowledge' in 2022-23; the underlying Smarter Balanced cut scores are unchanged.",
+        "caveat_years": {"2020-2021": "Tests were given in fall 2021, not spring. Compare with care."},
     },
     "math_proficiency_rate": {
         "label": "Math proficiency",
         "category": "Assessment",
         "format": "percent",
-        "description": "Share of tested students meeting or exceeding standard on the Smarter Balanced Math assessment (OSPI). 2019-20 statewide testing was cancelled (COVID). 2020-21 statewide participation was ~54% — well below the 95% federal threshold — so individual school values may not be representative. OSPI changed the reporting label from 'percent met standard' to 'percent consistent grade-level knowledge' in 2022-23; the underlying Smarter Balanced cut scores are unchanged.",
-        "caveat_years": {"2020-2021": "Low test participation (~54% statewide). Values may not be representative."},
+        "description": "Share of tested students who met standard on the Smarter Balanced Math assessment, as published on OSPI's Report Card. Students who did not test are not counted. Blank where OSPI withholds the score or publishes only a range. 2019-20 statewide testing was cancelled (COVID). 2020-21 scores come from tests given in fall 2021 (91% of students statewide took them), so compare that year with care. OSPI changed the reporting label from 'percent met standard' to 'percent consistent grade-level knowledge' in 2022-23; the underlying Smarter Balanced cut scores are unchanged.",
+        "caveat_years": {"2020-2021": "Tests were given in fall 2021, not spring. Compare with care."},
     },
     "four_year_grad_rate": {
         "label": "4-yr graduation rate",
@@ -202,10 +208,10 @@ METRIC_DEFINITIONS = {
         "description": "Short-term out-of-school suspension rate (OSPI). Share of students who received at least one short-term out-of-school suspension during the year. Available 2023–24 and 2024–25 only.",
     },
     "english_learner_share": {
-        "label": "English Learner share",
+        "label": "English/Multilingual Learner",
         "category": "Student Groups",
         "format": "percent",
-        "description": "Share of students federally designated as English Learners (EL) — students assessed as having limited English proficiency whose home language is not English and who receive ESL or bilingual support services (OSPI enrollment file).",
+        "description": "Share of students federally designated as English Learners (EL) — students assessed as having limited English proficiency whose home language is not English and who receive ESL or bilingual support services (OSPI enrollment file). OSPI now calls this group Multilingual Learners.",
     },
 }
 
@@ -237,6 +243,8 @@ def build_dashboard_payload(project_root: Path) -> dict[str, object]:
                 schools_by_id[school["id"]] = existing | school
             records.extend(year_payload["records"])
 
+        merge_retired_schools(schools_by_id, records)
+
         ordered_districts = [
             districts_by_id[district_id]
             for district_id in sorted(districts_by_id, key=lambda current: districts_by_id[current]["name"])
@@ -264,6 +272,17 @@ def build_dashboard_payload(project_root: Path) -> dict[str, object]:
         _remove_tree(working_root)
 
 
+def merge_retired_schools(schools_by_id: dict, records: list[dict]) -> None:
+    for retired, active in RETIRED_SCHOOL_IDS.items():
+        if active not in schools_by_id or schools_by_id.pop(retired, None) is None:
+            continue
+        have = {r["year"] for r in records if r["school_id"] == active}
+        records[:] = [r for r in records if r["school_id"] != retired or r["year"] not in have]
+        for record in records:
+            if record["school_id"] == retired:
+                record["school_id"] = active
+
+
 def fetch_recent_school_years() -> list[SchoolYearInfo]:
     payload = _read_json_from_url(LOOKUP_URL)
     school_years = [
@@ -275,7 +294,8 @@ def fetch_recent_school_years() -> list[SchoolYearInfo]:
         for entry in payload["schoolYears"]
         if entry["id"] > 0
     ]
-    return list(reversed(school_years[:LATEST_YEAR_COUNT]))
+    recent = [y for y in school_years[:LATEST_YEAR_COUNT] if y.data_year >= FIRST_SCHOOL_YEAR]
+    return list(reversed(recent))
 
 
 def process_school_year(temp_root: Path, school_year: SchoolYearInfo) -> dict[str, object]:
@@ -580,14 +600,33 @@ def safe_share(numerator: int | None, denominator: int | None) -> float | None:
     return round(numerator / denominator, 6)
 
 
+def _with_retries(download, attempts: int = 3):
+    """Try again after a dropped or stalled connection; the last failure is raised."""
+    for attempt in range(1, attempts + 1):
+        try:
+            return download()
+        except (OSError, http.client.HTTPException):
+            if attempt == attempts:
+                raise
+            time.sleep(5 * attempt)
+
+
 def _read_json_from_url(url: str) -> dict[str, object]:
-    with urllib.request.urlopen(url) as response:
-        return json.load(response)
+    def download():
+        with urllib.request.urlopen(url, timeout=STALL_SECONDS) as response:
+            return json.load(response)
+    return _with_retries(download)
 
 
 def _download_file(url: str, destination: Path) -> None:
-    with urllib.request.urlopen(urljoin(NCES_BASE_URL, url)) as response, destination.open("wb") as handle:
-        handle.write(response.read())
+    def download():
+        with urllib.request.urlopen(urljoin(NCES_BASE_URL, url), timeout=STALL_SECONDS) as response, \
+                destination.open("wb") as handle:
+            shutil.copyfileobj(response, handle)
+            size = response.headers.get("Content-Length")
+            if size and handle.tell() != int(size):
+                raise OSError(f"{url}: got {handle.tell()} of {size} bytes")
+    _with_retries(download)
 
 
 def _extract_csv(zip_path: Path, output_dir: Path, data_entry_name: str) -> None:

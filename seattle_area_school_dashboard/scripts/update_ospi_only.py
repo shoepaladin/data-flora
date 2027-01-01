@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from seattle_schools_dashboard.nces import METRIC_DEFINITIONS
-from seattle_schools_dashboard.ospi import fetch_ospi_metrics
+from seattle_schools_dashboard.ospi import OSPI_FIELDS, fetch_ospi_metrics, merge_metrics
 
 
 def main() -> None:
@@ -34,13 +34,7 @@ def main() -> None:
     ospi_metrics = fetch_ospi_metrics(payload["schools"], project_root=ROOT)
 
     print("Merging OSPI metrics into records ...", file=sys.stderr)
-    for record in payload["records"]:
-        match = ospi_metrics.get((record["school_id"], record["year"]), {})
-        record["ela_proficiency_rate"] = match.get("ela_proficiency_rate")
-        record["math_proficiency_rate"] = match.get("math_proficiency_rate")
-        record["four_year_grad_rate"] = match.get("four_year_grad_rate")
-        record["ela_growth_percentile"] = match.get("ela_growth_percentile")
-        record["math_growth_percentile"] = match.get("math_growth_percentile")
+    merge_metrics(payload["records"], ospi_metrics, OSPI_FIELDS)
 
     payload["metrics"] = METRIC_DEFINITIONS
 

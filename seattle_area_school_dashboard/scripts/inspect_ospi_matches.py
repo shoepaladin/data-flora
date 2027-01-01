@@ -36,7 +36,7 @@ from seattle_schools_dashboard.ospi import (
     _norm_name,
 )
 
-SAMPLE_URL = "https://data.wa.gov/resource/x73g-mrqp.csv?$limit=5000000"
+SAMPLE_URL = "https://data.wa.gov/resource/9fjj-2374.csv?$limit=5000000"
 OVERRIDES_FILE = ROOT / "data" / "ospi_overrides.csv"
 
 _TARGET_DISTRICTS = set(TARGET_DISTRICT_NAME_MAP.values())

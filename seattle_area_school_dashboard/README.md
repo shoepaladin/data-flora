@@ -5,11 +5,15 @@ public data from National Center for Education Statistics (NCES) and Washington 
 
 ## What the page shows
 
-Pick schools and each statistic gets its own bar chart for **2023-2024**. The dotted line is the
+Pick schools and each statistic gets its own bar chart for **2025-2026**. The dotted line is the
 average of every school in the picked schools' districts, weighted by enrollment (for the
 enrollment chart, the average school size). Pre-K and special education schools are left out of
-the average. A school with no 2023-2024 value is marked "no data"; other years are never
-substituted. A button at the bottom switches to trends over past years.
+the average. A school with no 2025-2026 value is marked "no data"; other years are never
+substituted. The link at the top of the page opens year-by-year trends (`#trends`), from 2017-18 on.
+
+The score charts link to a pop-up with the share of students who took the test above the share who met the
+standard. Two csv downloads cover the selected schools,
+one for 2025-26 and one for every year: one row per school and year, shares as percentages, no averages.
 
 Test score and growth averages are weighted by total enrollment, not by the number of students
 tested. OSPI withholds some values (very small groups, rates near zero); those schools show "no data"
@@ -27,9 +31,11 @@ North Kitsap · Renton · Seattle · Snoqualmie Valley · Vashon Island
 | Metric | Source | Notes |
 |--------|--------|-------|
 | Enrollment | NCES CCD | Student count, adult ed excluded |
-| Demographics | NCES CCD | Race/ethnicity, FRPL share, English learners |
-| ELA Proficiency | OSPI | Share meeting standard |
-| Math Proficiency | OSPI | Share meeting standard |
+| Demographics | NCES CCD | Race/ethnicity, FRPL share |
+| English/Multilingual Learner | OSPI | Share of all students. 2022-23 and 2023-24 are saved values: OSPI's current files show 0 at many schools |
+| ELA Proficiency | OSPI | Share of tested students meeting standard (Smarter Balanced only, not WA-AIM) |
+| Math Proficiency | OSPI | Share of tested students meeting standard (Smarter Balanced only, not WA-AIM) |
+| Took the test | OSPI | Students tested ÷ students expected to test; in the pop-up and trends |
 | ELA Growth (SGP) | OSPI | Student growth percentile; 50 = typical |
 | Math Growth (SGP) | OSPI | Student growth percentile; 50 = typical |
 | Graduation Rate | OSPI | 4-year cohort, high schools only |

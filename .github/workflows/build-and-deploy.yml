@@ -46,6 +46,10 @@ jobs:
         continue-on-error: true
         run: python scripts/refresh_ospi_metrics.py
 
+      - name: Check the refreshed data
+        if: github.event_name == 'workflow_dispatch'
+        run: python -m unittest discover -s tests
+
       - name: Commit refreshed data
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         run: |

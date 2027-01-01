@@ -113,6 +113,12 @@ class SuspensionParserTests(unittest.TestCase):
             self.assertEqual(_lookup_school_id("Renton", name, exact, by_district), "senior")
         self.assertEqual(_lookup_school_id("Renton", "Renton Academy", exact, by_district), "academy")
 
+    def test_former_school_name_matches(self):
+        schools = [{"id": "m", "name": "Meadowbrook School", "district_name": "Snoqualmie Valley"}]
+        exact, by_district = _build_name_index(schools)
+        self.assertEqual(
+            _lookup_school_id("Snoqualmie Valley", "Snoqualmie Parent Partnership Program", exact, by_district), "m")
+
     def test_suspensionrate_column(self):
         self.assertAlmostEqual(_suspension_value({"suspensionrate": "3.2%"}), 0.032)
 
@@ -204,6 +210,18 @@ class FetchNewMetricsUnitTests(unittest.TestCase):
         rows = [{**self._base_row(), "percentagevalue": "18.4%"}]
         result = self._run_with_fake(absenteeism_rows=rows)
         self.assertAlmostEqual(result[("s1", "2024-2025")]["chronic_absentee_rate"], 0.184)
+
+    # ── English learners ──────────────────────────────────────────────────
+
+    def test_english_learner_share_from_either_column_name(self):
+        for column in ("multilingual_learners", "english_language_learners"):
+            rows = [{**self._base_row(), column: "25", "all_students": "100"}]
+            result = self._run_with_fake(el_rows=rows)
+            self.assertAlmostEqual(result[("s1", "2024-2025")]["english_learner_share"], 0.25)
+
+    def test_missing_english_learner_column_stops_the_refresh(self):
+        with self.assertRaises(ValueError):
+            self._run_with_fake(el_rows=[{**self._base_row(), "all_students": "100"}])
 
     def test_empty_datasets_produce_empty_result(self):
         result = self._run_with_fake()
