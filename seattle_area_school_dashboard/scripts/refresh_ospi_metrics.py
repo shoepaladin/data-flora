@@ -8,8 +8,8 @@ updated file back to site/dashboard-data.json.
 Run directly:
     python scripts/refresh_ospi_metrics.py
 
-Or via CI on every push (continue-on-error so a network hiccup never
-blocks Pages deployment).
+Or via the manual GitHub Actions run, after the full build. Deploys on push
+do not run it.
 """
 
 import json

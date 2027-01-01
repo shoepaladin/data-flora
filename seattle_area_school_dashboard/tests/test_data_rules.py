@@ -57,6 +57,17 @@ class DataFileTests(unittest.TestCase):
         names = Counter((s["district_id"], s["name"].lower()) for s in self.data["schools"])
         self.assertEqual([n for n, count in names.items() if count > 1], [])
 
+    def test_english_learners_are_not_zeroed(self) -> None:
+        # OSPI has reposted files that show 0 learners at dozens of schools
+        for year in self.data["years"]:
+            shares = [r["english_learner_share"] for r in self.data["records"]
+                      if r["year"] == year and r["english_learner_share"] is not None]
+            self.assertLessEqual(shares.count(0), len(shares) * 0.1, year)
+
+    def test_every_statistic_has_values(self) -> None:
+        for key in self.data["metrics"]:
+            self.assertTrue(any(r.get(key) is not None for r in self.data["records"]), key)
+
     def test_years_and_participation(self) -> None:
         self.assertGreaterEqual(min(self.data["years"]), nces.FIRST_SCHOOL_YEAR)
         self.assertEqual({r["year"] for r in self.data["records"]}, set(self.data["years"]))

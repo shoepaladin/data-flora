@@ -185,6 +185,13 @@
     }
     .search-result-row {
       display: flex;
+      width: 100%;
+      font-family: inherit;
+      color: inherit;
+      text-align: left;
+      background: none;
+      border: 0;
+      border-radius: 0;
       align-items: center;
       gap: 10px;
       padding: 11px 13px;
@@ -431,7 +438,7 @@
         <section class="panel">
           <span class="ctrl-label">Find a school</span>
           <div class="search-area">
-            <input id="school-search" class="search-input" type="search" placeholder="Search all schools…" autocomplete="off">
+            <input id="school-search" class="search-input" aria-label="Find a school" type="search" placeholder="Search all schools…" autocomplete="off">
             <div id="search-results" class="search-results" style="display:none"></div>
           </div>
 
@@ -444,7 +451,7 @@
 
           <div id="trend-controls" style="display:none">
           <span class="ctrl-label">Metric</span>
-          <select id="metric-select"></select>
+          <select id="metric-select" aria-label="Metric"></select>
 
           <span class="ctrl-label">Year range</span>
           <div class="toggle" id="range-toggle"></div>
@@ -502,7 +509,7 @@
             </div>
           </div>
           <div class="chart-wrap">
-            <canvas id="trendChart"></canvas>
+            <canvas id="trendChart" role="img"></canvas>
           </div>
           <div class="footnote" id="chart-note"></div>
         </section>
@@ -763,7 +770,9 @@
 
         results.forEach((school) => {
           const isSelected = state.selectedSchoolIds.has(school.id);
-          const row = document.createElement('div');
+          const row = document.createElement('button'); // a button, so it works from the keyboard
+          row.type = 'button';
+          row.disabled = isSelected;
           row.className = 'search-result-row' + (isSelected ? ' already-selected' : '');
 
           const nameSpan = document.createElement('span');
@@ -778,11 +787,12 @@
           row.appendChild(badge);
 
           if (!isSelected) {
-            row.addEventListener('click', () => {
+            row.addEventListener('click', (e) => {
               state.selectedSchoolIds.add(school.id);
               state.schoolSearch = '';
               document.getElementById('school-search').value = '';
               renderAll();
+              if (e.detail === 0) document.getElementById('school-search').focus(); // picked by keyboard
             });
           }
 
@@ -818,6 +828,7 @@
           removeBtn.className = 'chip-remove';
           removeBtn.textContent = '×';
           removeBtn.title = 'Remove';
+          removeBtn.setAttribute('aria-label', `Remove ${school.name}`);
           removeBtn.addEventListener('click', () => {
             state.selectedSchoolIds.delete(school.id);
             renderAll();
@@ -1076,9 +1087,10 @@
             ctx.stroke();
             ctx.setLineDash([]);
           }
-          if (scales.x.width / opts.values.length >= 34) {
+          const slot = scales.x.width / opts.values.length;
+          if (slot >= 28) {
             ctx.textAlign = 'center';
-            ctx.font = '11px "Trebuchet MS", sans-serif';
+            ctx.font = `${slot < 38 ? 9 : 11}px "Trebuchet MS", sans-serif`;
             ctx.lineWidth = 4;
             ctx.lineJoin = 'round';
             ctx.strokeStyle = 'rgba(255,252,246,0.95)';
@@ -1089,7 +1101,7 @@
                 const lineY = scales.y.getPixelForValue(opts.average);
                 if (lineY > y - 13 && lineY < y + 5) y = lineY - 6;
               }
-              const narrow = scales.x.width / opts.values.length < 48;
+              const narrow = slot < 48;
               const text = v === null ? (narrow ? 'n/a' : 'no data') : formatValue(v, opts.format);
               ctx.fillStyle = v === null ? '#5f6b7a' : '#1b2330';
               ctx.strokeText(text, x, y);
@@ -1216,7 +1228,7 @@
         const head = makeEl('div', 'year-head');
         head.appendChild(makeEl('h2', '', `${BAR_YEAR} school year`));
         const whose = districtIds.size === 1 ? districtNames[0] : districtNames.join(', ');
-        head.appendChild(makeEl('p', '', `Dotted line: average of all schools in ${whose}, weighted by enrollment. Pre-K and special education schools are not included.`
+        head.appendChild(makeEl('p', '', `Dotted line: average of all schools in ${whose}, weighted by enrollment, so it can differ by a few points from the district figures OSPI publishes. Pre-K and special education schools are not included.`
           + (selected.length > 8 ? ` Showing the first 8 of ${selected.length} selected schools.` : '')));
         host.appendChild(head);
 
@@ -1293,7 +1305,6 @@
             borderWidth: 2.5,
             pointStyle: POINT_STYLES[nth],
             pointRadius: 5,
-            tension: 0.2,
             spanGaps: false,
             order: 1,
           };
@@ -1307,19 +1318,19 @@
           datasets.push({
             label: `${district.name} district avg (all schools)`,
             data: years.map((yr) => districtEnrollmentWeightedAvg(districtId, state.metricKey, yr)),
-            borderColor: hexToRgba(color, 0.45),
+            borderColor: hexToRgba(color, 0.8),
             backgroundColor: 'transparent',
             borderWidth: 1.5,
             borderDash: [6, 4],
             pointStyle: 'line',
             pointRadius: 5, // a year with no neighbors has no line to show it
-            tension: 0.2,
             spanGaps: false,
             order: 2,
           });
         }
 
         chart.data.datasets = datasets;
+        chart.canvas.setAttribute('aria-label', `${def.label} by year, ${years[0]} to ${years[years.length - 1]}, for ${schoolIds.map((id) => schoolById[id].name).join(', ')}. The trend csv download has the numbers.`);
         chart.update();
 
         const all = Array.from(state.selectedSchoolIds);
