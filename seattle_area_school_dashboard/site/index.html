@@ -389,6 +389,9 @@
     .bar-hint { font-weight: 400; font-size: .78rem; color: var(--muted); }
     .bar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 14px; align-items: start; }
     .bar-card { min-width: 0; }
+    .bar-card.wide { grid-column: 1 / -1; }
+    .bar-card .district-legend { gap: 3px 12px; font-size: .74rem; margin-bottom: 4px; }
+    .bar-card .link-button { margin-right: 14px; }
     .bar-card h3 { margin: 0 0 3px; font-size: .95rem; }
     .bar-group { font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
     .bar-avg { font-size: .76rem; color: var(--muted); margin: 0 0 6px; }
@@ -565,16 +568,6 @@
       document.getElementById('loading').style.display = 'none';
       document.querySelector('main').style.display = '';
 
-      // One color per district, stable across sessions
-      const palette = [
-        '#0f6c74','#c65a1e','#4f7f29','#7d4e9f',
-        '#af405b','#3666b0','#8b6f18','#247b5f',
-        '#d6249f','#4a3fd1','#6b7078',
-      ];
-      const districtColorIndex = Object.fromEntries(
-        dashboardData.districts.map((d, i) => [d.id, i])
-      );
-
       const districtById = Object.fromEntries(dashboardData.districts.map((d) => [d.id, d]));
       const schoolById   = Object.fromEntries(dashboardData.schools.map((s) => [s.id, s]));
       const recordsBySchool = dashboardData.records.reduce((acc, rec) => {
@@ -608,6 +601,35 @@
       const metricDef = () => dashboardData.metrics[state.metricKey] || SECONDARY_METRICS[state.metricKey];
       const POINT_STYLES = ['circle', 'triangle', 'rect', 'rectRot', 'star', 'crossRot', 'rectRounded', 'cross'];
       let barCharts = [];
+      // One color per school, in the bar charts and the trends. A school keeps its color when others are removed.
+      const SCHOOL_COLORS = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
+      const colorSlot = new Map();
+      function assignSchoolColors(shown) {
+        const ids = new Set(shown.map((s) => s.id));
+        for (const id of [...colorSlot.keys()]) if (!ids.has(id)) colorSlot.delete(id);
+        for (const id of ids) {
+          if (colorSlot.has(id)) continue;
+          const used = new Set(colorSlot.values());
+          colorSlot.set(id, SCHOOL_COLORS.findIndex((_, i) => !used.has(i)));
+        }
+      }
+      const schoolColor = (id) => SCHOOL_COLORS[colorSlot.get(id)];
+      // Statistics drawn together in one chart. Everything else gets a chart of its own.
+      const GROUPS = {
+        race: { title: 'Race/ethnicity', wide: true, format: 'percent', keys: {
+          american_indian_alaska_native_share: ['American Indian/', 'Alaska Native'], asian_share: ['Asian'],
+          black_african_american_share: ['Black/African', 'American'], hispanic_latino_share: ['Hispanic/', 'Latino'],
+          native_hawaiian_pacific_islander_share: ['Native Hawaiian/', 'Pacific Islander'],
+          two_or_more_races_share: ['Two or more', 'races'], white_share: ['White'], race_not_specified_share: ['Not specified'] } },
+        gender: { title: 'Gender', format: 'percent', keys: {
+          female_share: ['Female'], male_share: ['Male'], sex_not_specified_share: ['Not specified'] } },
+        proficiency: { title: 'Proficiency', hint: 'met standard, of students tested', format: 'percent', keys: {
+          ela_proficiency_rate: ['ELA'], math_proficiency_rate: ['Math'] } },
+        growth: { title: 'Growth', hint: 'median percentile, 50 = typical', format: 'integer', keys: {
+          ela_growth_percentile: ['ELA'], math_growth_percentile: ['Math'] } },
+      };
+      const CARD_ORDER = ['enrollment', 'combined_frpl_share', 'race', 'gender', 'english_learner_share',
+        'proficiency', 'growth', 'four_year_grad_rate', 'chronic_absentee_rate', 'suspension_rate'];
       const CHARTS_FAILED = 'Charts could not load (check network connection). The csv downloads have the numbers.';
       const BAR_HINTS = {
         combined_frpl_share: 'low-income measure',
@@ -922,13 +944,6 @@
         return sumE ? sumW / sumE : null;
       }
 
-      function hexToRgba(hex, alpha) {
-        const r = parseInt(hex.slice(1, 3), 16);
-        const g = parseInt(hex.slice(3, 5), 16);
-        const b = parseInt(hex.slice(5, 7), 16);
-        return `rgba(${r},${g},${b},${alpha})`;
-      }
-
       // ── View update ───────────────────────────────────────────────────────
 
       function updateView() {
@@ -1155,7 +1170,7 @@
             labels: shown.map((s) => shortSchoolName(s, shown)),
             datasets: [{
               data: values,
-              backgroundColor: shown.map((s) => palette[districtColorIndex[s.district_id] % palette.length]),
+              backgroundColor: shown.map((s) => schoolColor(s.id)),
               borderRadius: 4,
               maxBarThickness: 48,
             }]
@@ -1192,6 +1207,149 @@
         });
       }
 
+      // Value labels and one dotted average per category, for charts with several bars per category.
+      // flip = bars run sideways (wide groups on a phone).
+      function groupOverlay(averages, format, flip) {
+        return {
+          id: 'groupOverlay',
+          afterDatasetsDraw(c) {
+            const { ctx, scales } = c;
+            const cat = flip ? scales.y : scales.x, val = flip ? scales.x : scales.y;
+            const metas = c.data.datasets.map((_, i) => c.getDatasetMeta(i).data);
+            const band = (flip ? cat.height : cat.width) / averages.length;
+            const thick = flip ? metas[0][0].height : metas[0][0].width;
+            ctx.save();
+            ctx.setLineDash([1, 5]); ctx.lineCap = 'round'; ctx.lineWidth = 2.5; ctx.strokeStyle = '#1b2330';
+            averages.forEach((avg, k) => {
+              if (avg === null) return;
+              const mid = cat.getPixelForValue(k), at = val.getPixelForValue(avg), half = band * 0.46;
+              ctx.beginPath();
+              if (flip) { ctx.moveTo(at, mid - half); ctx.lineTo(at, mid + half); }
+              else { ctx.moveTo(mid - half, at); ctx.lineTo(mid + half, at); }
+              ctx.stroke();
+            });
+            ctx.setLineDash([]); ctx.lineWidth = 4; ctx.lineJoin = 'round';
+            ctx.strokeStyle = 'rgba(255,252,246,0.95)';
+            ctx.font = `${thick < 13 ? 9 : 11}px "Trebuchet MS", sans-serif`;
+            metas.forEach((bars, i) => bars.forEach((bar, k) => {
+              const v = c.data.datasets[i].data[k];
+              const text = v === null ? 'n/a' : format !== 'percent' ? String(Math.round(v))
+                : thick >= 34 ? formatValue(v, format) : v > 0 && v < 0.01 ? '<1%' : `${Math.round(v * 100)}%`;
+              ctx.fillStyle = v === null ? '#5f6b7a' : '#1b2330';
+              const end = val.getPixelForValue(v ?? 0), sideways = !flip && thick < 24;
+              const line = averages[k] === null ? null : val.getPixelForValue(averages[k]);
+              ctx.save();
+              if (flip || sideways) {
+                const long = ctx.measureText(text).width;
+                let gap = 5; // step past the average line if the label would sit on it
+                if (line !== null) {
+                  const away = flip ? line - end : end - line;
+                  if (away > 0 && away < long + 9) gap = away + 5;
+                }
+                if (flip) ctx.translate(end + gap, bar.y);
+                else { ctx.translate(bar.x, end - gap); ctx.rotate(-Math.PI / 2); }
+                ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+              } else {
+                let y = end - 6;
+                if (line !== null && line > y - 13 && line < y + 5) y = line - 6;
+                ctx.translate(bar.x, y);
+                ctx.textAlign = 'center';
+              }
+              ctx.strokeText(text, 0, 0);
+              ctx.fillText(text, 0, 0);
+              ctx.restore();
+            }));
+            ctx.restore();
+          }
+        };
+      }
+
+      // Several statistics in one chart: a cluster per statistic, a bar per school.
+      // Like addBarChart, returns a function that draws it, or null if there is no data.
+      function addGroupChart(host, group, shown, districtIds, averageName) {
+        const keys = Object.keys(group.keys);
+        const has = (s, k) => yearValue(s.id, k) !== null;
+        const empty = shown.filter((s) => !keys.some((k) => has(s, k)));
+        if (empty.length === shown.length) {
+          const published = dashboardData.schools.some((s) => keys.some((k) => has(s, k)));
+          const why = !published ? ' OSPI has not published it for any school.'
+            : group === GROUPS.growth && shown.every((s) => s.school_level === 'High')
+            ? ' Growth is rarely reported for high schools.' : '';
+          host.appendChild(makeEl('p', 'no-data', `No ${BAR_YEAR} data is available for the selected schools.${why}`));
+          return null;
+        }
+        const gaps = [[empty, ''], ...keys.map((k) => [shown.filter((s) => !has(s, k) && !empty.includes(s)), ` ${group.keys[k].join(' ')}`])];
+        for (const [schools, what] of gaps) {
+          if (schools.length) host.appendChild(makeEl('p', 'no-data',
+            `No ${BAR_YEAR}${what} data is available for ${schools.map((s) => s.name).join(', ')}.`));
+        }
+
+        const averages = keys.map((k) => pooledDistrictAvg(districtIds, k, BAR_YEAR).value);
+        const caption = makeEl('p', 'bar-avg');
+        caption.append(makeEl('i'), `${averageName}, shown under each label`);
+        host.appendChild(caption);
+
+        const colorKey = makeEl('div', 'district-legend');
+        shown.forEach((school) => {
+          const item = makeEl('span');
+          const swatch = makeEl('i');
+          swatch.style.background = schoolColor(school.id);
+          item.append(swatch, shortSchoolName(school, shown));
+          colorKey.appendChild(item);
+        });
+        host.appendChild(colorKey);
+
+        const flip = window.innerWidth < 600 && keys.length > 3;
+        if (flip) caption.lastChild.textContent = `${averageName}, shown beside each bar group`;
+        const wrap = makeEl('div', 'bar-wrap');
+        if (flip) wrap.style.height = `${keys.length * (shown.length * 15 + 16) + 40}px`;
+        else if (group.wide) wrap.style.height = '320px';
+        const canvas = makeEl('canvas');
+        canvas.setAttribute('role', 'img');
+        canvas.setAttribute('aria-label', `${group.title}, ${BAR_YEAR}. ` + keys.map((k, i) =>
+          `${group.keys[k].join(' ')}: ` + shown.map((s) => `${s.name} ${has(s, k) ? formatValue(yearValue(s.id, k), group.format) : 'no data'}`).join(', ')
+          + `, average ${formatValue(averages[i], group.format)}`).join('; ') + '.');
+        wrap.appendChild(canvas);
+        host.appendChild(wrap);
+
+        const top = Math.max(...averages, ...shown.flatMap((s) => keys.map((k) => yearValue(s.id, k) ?? 0)));
+        const valueAxis = {
+          beginAtZero: true,
+          suggestedMax: Math.min(top * 1.12, group.format === 'percent' ? 1 : 100),
+          ticks: { maxTicksLimit: 5, callback: (v) => group.format === 'percent' ? `${+(v * 100).toFixed(1)}%` : v },
+        };
+        const nameAxis = { grid: { display: false }, ticks: { autoSkip: false, maxRotation: 0, font: { size: 11 } } };
+        return () => new Chart(canvas, {
+          type: 'bar',
+          data: {
+            labels: keys.map((k, i) => [...group.keys[k], averages[i] === null ? 'no avg' : `avg ${formatValue(averages[i], group.format)}`]),
+            datasets: shown.map((s) => ({
+              label: s.name,
+              data: keys.map((k) => yearValue(s.id, k)),
+              backgroundColor: schoolColor(s.id),
+              borderColor: '#fffcf6', borderWidth: { left: flip ? 0 : 1, right: flip ? 0 : 1, top: flip ? 1 : 0, bottom: flip ? 1 : 0 },
+              borderRadius: 3, categoryPercentage: 0.86, barPercentage: 1, maxBarThickness: 48,
+            })),
+          },
+          options: {
+            indexAxis: flip ? 'y' : 'x',
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            layout: { padding: flip ? { right: 30 } : { top: 26 } },
+            plugins: {
+              legend: { display: false },
+              tooltip: { callbacks: {
+                title: (items) => group.keys[keys[items[0].dataIndex]].join(' '),
+                label: (item) => `${item.dataset.label}: ${formatValue(item.raw, group.format)}`,
+              } },
+            },
+            scales: flip ? { x: valueAxis, y: nameAxis } : { x: nameAxis, y: valueAxis },
+          },
+          plugins: [groupOverlay(averages, group.format, flip)],
+        });
+      }
+
       // One row per selected school and year, no averages. Shares are written as percentages.
       function dataAsCsv(years) {
         const stats = Object.entries({ ...dashboardData.metrics, ...SECONDARY_METRICS });
@@ -1219,7 +1377,7 @@
           .sort((a, b) => a.name.localeCompare(b.name));
         const shown = selected.slice(0, 8);
         const districtIds = new Set(selected.map((s) => s.district_id));
-        const shownDistrictIds = new Set(shown.map((s) => s.district_id));
+        assignSchoolColors(shown);
         const districtNames = Array.from(districtIds).map((id) => districtById[id].name).sort();
         const averageName = districtIds.size === 1
           ? `${districtNames[0]} district average`
@@ -1233,11 +1391,11 @@
         host.appendChild(head);
 
         const legend = makeEl('div', 'district-legend');
-        shownDistrictIds.forEach((id) => {
+        shown.forEach((school) => {
           const item = makeEl('span');
           const swatch = makeEl('i');
-          swatch.style.background = palette[districtColorIndex[id] % palette.length];
-          item.append(swatch, districtById[id].name);
+          swatch.style.background = schoolColor(school.id);
+          item.append(swatch, `${school.name} (${school.district_name})`);
           legend.appendChild(item);
         });
         host.appendChild(legend);
@@ -1246,23 +1404,32 @@
         host.appendChild(grid);
         const drawLater = [];
 
-        Object.entries(dashboardData.metrics).forEach(([key, def]) => {
-          const card = makeEl('section', 'panel bar-card');
+        const grouped = new Set(Object.values(GROUPS).flatMap((g) => Object.keys(g.keys)));
+        const rest = Object.keys(dashboardData.metrics).filter((k) => !grouped.has(k) && !CARD_ORDER.includes(k));
+        [...CARD_ORDER, ...rest].forEach((key) => {
+          const group = GROUPS[key];
+          const def = dashboardData.metrics[key];
+          if (!group && !def) return;
+          const card = makeEl('section', group?.wide ? 'panel bar-card wide' : 'panel bar-card');
           card.dataset.metric = key;
-          const title = makeEl('h3', '', def.label);
-          if (BAR_HINTS[key]) title.appendChild(makeEl('span', 'bar-hint', ` · ${BAR_HINTS[key]}`));
-          card.append(makeEl('div', 'bar-group', def.category), title);
+          const title = makeEl('h3', '', group ? group.title : def.label);
+          const hint = group ? group.hint : BAR_HINTS[key];
+          if (hint) title.appendChild(makeEl('span', 'bar-hint', ` · ${hint}`));
+          card.appendChild(title);
           grid.appendChild(card);
 
-          if (PARTICIPATION[key] && shown.some((s) => yearValue(s.id, PARTICIPATION[key].key) !== null)) {
-            const link = makeEl('button', 'link-button', 'How many students took the test?');
+          for (const score of group ? Object.keys(group.keys) : [key]) {
+            const took = PARTICIPATION[score];
+            if (!took || shown.every((s) => yearValue(s.id, took.key) === null)) continue;
+            const link = makeEl('button', 'link-button', `How many took the ${took.subject} test?`);
             link.type = 'button';
             link.setAttribute('aria-haspopup', 'dialog');
-            link.addEventListener('click', () => openParticipation(key, shown, districtIds, averageName));
+            link.addEventListener('click', () => openParticipation(score, shown, districtIds, averageName));
             card.appendChild(link);
           }
 
-          const draw = addBarChart(card, key, def, shown, districtIds, averageName);
+          const draw = group ? addGroupChart(card, group, shown, districtIds, averageName)
+            : addBarChart(card, key, def, shown, districtIds, averageName);
           if (draw) drawLater.push(draw);
         });
 
@@ -1290,12 +1457,11 @@
         chart.data.labels = years;
 
         // School lines
-        // schools in one district share its color, so the marker shape tells them apart
-        const seenInDistrict = {};
+        // same color per school as the bar charts; the marker shape is a second cue
+        assignSchoolColors(schoolIds.map((id) => schoolById[id]));
         const datasets = schoolIds.map((id) => {
           const school = schoolById[id];
-          const nth = seenInDistrict[school.district_id] = (seenInDistrict[school.district_id] ?? -1) + 1;
-          const color = palette[districtColorIndex[school.district_id] % palette.length];
+          const color = schoolColor(id);
           return {
             label: schoolIds.some((other) => other !== id && schoolById[other].name === school.name)
               ? `${school.name} (${school.district_name})` : school.name,
@@ -1303,27 +1469,26 @@
             borderColor: color,
             backgroundColor: color,
             borderWidth: 2.5,
-            pointStyle: POINT_STYLES[nth],
+            pointStyle: POINT_STYLES[colorSlot.get(id)],
             pointRadius: 5,
             spanGaps: false,
             order: 1,
           };
         });
 
-        // District average reference lines (dashed, same hue, muted)
-        for (const districtId of selectedDistrictIds) {
+        // District averages: gray, dashed, hollow markers, so they never read as a school
+        for (const [nth, districtId] of [...selectedDistrictIds].entries()) {
           const district = districtById[districtId];
           if (!district) continue;
-          const color = palette[districtColorIndex[districtId] % palette.length];
           datasets.push({
             label: `${district.name} district avg (all schools)`,
             data: years.map((yr) => districtEnrollmentWeightedAvg(districtId, state.metricKey, yr)),
-            borderColor: hexToRgba(color, 0.8),
+            borderColor: '#6b7078',
             backgroundColor: 'transparent',
             borderWidth: 1.5,
             borderDash: [6, 4],
-            pointStyle: 'line',
-            pointRadius: 5, // a year with no neighbors has no line to show it
+            pointStyle: POINT_STYLES[nth % POINT_STYLES.length],
+            pointRadius: 4, // a year with no neighbors has no line to show it
             spanGaps: false,
             order: 2,
           });

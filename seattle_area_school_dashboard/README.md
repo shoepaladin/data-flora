@@ -5,7 +5,9 @@ public data from National Center for Education Statistics (NCES) and Washington 
 
 ## What the page shows
 
-Pick schools and each statistic gets its own bar chart for **2025-2026**. The dotted line is the
+Pick schools to see bar charts for **2025-2026**. Race/ethnicity, gender, proficiency and growth are
+one chart each, with a bar per school in every category; other statistics get their own chart. Each
+school keeps one color across the bar charts and the trends. The dotted line is the
 average of every school in the picked schools' districts, weighted by enrollment (for the
 enrollment chart, the average school size). Pre-K and special education schools are left out of
 the average. A school with no 2025-2026 value is marked "no data"; other years are never
