@@ -12,7 +12,7 @@
   {
     "slug": "find-tree-cousins",
     "title": "Find Tree Cousins - Animal Kingdom",
-    "description": "Pick any two animals and see how closely they are related.",
+    "description": "Pick up to three animals and see which are the closer relatives.",
     "source": "find_tree_cousins/docs",
     "files": [
       "index.html",

@@ -2,15 +2,15 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Find Tree Cousins - Animal Kingdom</title>
-<meta name="description" content="Pick any two animals and see how closely they are related.">
+<meta name="description" content="Pick up to three animals and see which are the closer relatives.">
 <meta property="og:type" content="website"><meta property="og:title" content="Find Tree Cousins - Animal Kingdom">
-<meta property="og:description" content="Pick any two animals and see how closely they are related."><meta property="og:url" content="https://shoepaladin.github.io/data-flora/find-tree-cousins/">
+<meta property="og:description" content="Pick up to three animals and see which are the closer relatives."><meta property="og:url" content="https://shoepaladin.github.io/data-flora/find-tree-cousins/">
 <meta property="og:image" content="https://shoepaladin.github.io/data-flora/find-tree-cousins/preview.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5563'/%3E%3Cpath d='M16 27V17M16 17L8 8M16 17L24 8' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%23ff6a4d'/%3E%3Ccircle cx='24' cy='8' r='4' fill='%232ba7c4'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700&family=Figtree:wght@400;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:#fff;--ink:#0d2b36;--soft:#4b646d;--deep:#0b5563;--a:#d5432b;--b:#0b6f86;--line:#c9d8dc;--pale:#e6f2f3;--on:#fff}
-@media(prefers-color-scheme:dark){:root{--bg:#0c1f26;--ink:#e8f3f4;--soft:#a3bcc2;--deep:#0a3b47;--a:#ff8a70;--b:#5cc6dc;--line:#2b4852;--pale:#12303a}}
+:root{color-scheme:light dark;--bg:#fff;--ink:#0d2b36;--soft:#4b646d;--deep:#0b5563;--a:#d5432b;--b:#0b6f86;--c3:#8a5fd0;--hull:#eef5f6;--line:#c9d8dc;--pale:#e6f2f3;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1f26;--ink:#e8f3f4;--soft:#a3bcc2;--deep:#0a3b47;--a:#ec6a50;--b:#2f9db5;--c3:#a683ee;--hull:#12303a;--line:#2b4852;--pale:#12303a}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Gabarito,system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
@@ -23,11 +23,15 @@ p{margin:0;max-width:68ch}button{font:inherit;color:inherit;cursor:pointer}a{col
 .how h2{margin-top:18px}.how a,.top a{display:inline-block;padding:10px 0}
 .tiles{padding:6px 6px 10px;margin:0 -6px}@media(max-width:359px){.end h3{font-size:16px}}
 .pick{display:grid;gap:10px;margin-top:20px}
-.pick p{font-weight:600}#msg:empty{display:none}
+.pick p{font-weight:600}.box{background:#fff;color:#0d2b36;border-radius:18px;padding:14px 16px 16px;display:grid;gap:10px}.box h2{font-size:18px;margin:0}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}.list li{display:flex;align-items:center;gap:10px;min-height:60px;border:2px solid #c9d8dc;border-left-width:8px;border-radius:12px;overflow:hidden;padding-left:8px}.list li.k0{border-color:#d5432b}.list li.k1{border-color:#0b6f86}.list li.k2{border-color:#8a5fd0}
+.list .ph,.list .none{width:56px;height:42px;aspect-ratio:auto;border-radius:8px;flex:none;margin:0;font-size:18px}.list b{flex:1;line-height:1.2;overflow-wrap:anywhere}.list button{border:0;background:none;width:44px;min-height:56px;font-size:24px;line-height:1;color:#4b646d}.list button:hover{background:#e6f2f3;color:#0d2b36}.list .empty{border-style:dashed;border-left-width:2px;color:#4b646d;padding-left:14px}
+.go{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.go button{border:0;border-radius:99px;background:#0b5563;color:#fff;min-height:48px;padding:6px 30px;font-weight:700;font-size:17px}.go button:disabled{background:#c9d8dc;color:#4b646d;cursor:default}.box :focus-visible{outline-color:#d5432b}
+.stale #meetbox{opacity:.35}#old:empty{display:none}#old{font-weight:600;margin-bottom:10px}@media(max-width:700px){.list{grid-template-columns:1fr}.go button{width:100%}}#msg:empty{display:none}
 .tiles{display:grid;grid-auto-flow:column;grid-auto-columns:112px;gap:8px;overflow-x:auto;padding-bottom:8px;align-items:start}
 .find{display:flex;gap:8px}.find input{flex:1;font:inherit;min-height:44px;border:0;border-radius:99px;padding:4px 18px;background:#fff;color:#0d2b36}
 .find button,.pair button{border:2px solid #fff;border-radius:99px;background:none;color:#fff;min-height:44px;padding:4px 16px;font-weight:600}
-.pair button::before{content:'';display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;background:#ff6a4d;box-shadow:0 0 0 2px #fff}.pair button+button::before{background:#2ba7c4}.tiles button>span:last-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.2;height:calc(2.4em + 12px)}.pair{display:flex;gap:8px;flex-wrap:wrap}.pair button[aria-pressed=true]{background:#fff;color:#0d2b36}
+.pair button::before{content:'';display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;background:#ff6a4d;box-shadow:0 0 0 2px #fff}.pair button[data-k='1']::before{background:#2ba7c4}.pair button[data-k='2']::before{background:#b79af5}.pair .x::before,.pair .add::before{display:none}.pair span{display:flex}.pair span button:first-child:not(:last-child){border-radius:99px 0 0 99px;border-right:0}.pair .x{border-radius:0 99px 99px 0;padding:4px 14px}.pair .add{border-style:dashed}.tiles button>span:last-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.2;height:calc(2.4em + 12px)}.pair{display:flex;gap:8px;flex-wrap:wrap}.pair button[aria-pressed=true]{background:#fff;color:#0d2b36}
 .find :focus-visible,.pair :focus-visible{outline-color:#ff8a70}
 .none{display:grid;place-items:center;width:100%;aspect-ratio:4/3;background:var(--pale);color:var(--ink);font:700 28px Gabarito,sans-serif;margin-bottom:0}
 .tiles button{border:3px solid transparent;border-radius:12px;padding:0;background:#fff2;color:#fff;overflow:hidden;text-align:center}
@@ -36,43 +40,44 @@ p{margin:0;max-width:68ch}button{font:inherit;color:inherit;cursor:pointer}a{col
 .tiles button[aria-pressed=true]{background:#fff;color:#0d2b36;border-color:#fff}
 .tiles button:disabled{opacity:.35;cursor:default}
 .tiles :focus-visible{outline-color:#fff}
-.meet{display:grid;justify-items:center;text-align:center;gap:8px;margin-top:22px}
-.meet .pics{display:flex;height:clamp(120px,22vw,190px);width:min(100%,340px);border-radius:16px;overflow:hidden;background:var(--pale)}
-.meet .pics .ph{flex:1 1 0;width:0;height:100%;aspect-ratio:auto}
-.meet small,.st small{color:var(--soft);font-size:14px}
-.common{width:min(100%,560px);display:grid;justify-items:center;gap:8px;padding:14px 14px 16px;border:4px solid transparent;border-radius:20px;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(90deg,var(--a) 50%,var(--b) 50%) border-box}
-.fork{display:block;width:calc(50% + var(--g)/2 + 3px);height:34px;margin:0 auto;border:3px solid;border-image:linear-gradient(90deg,var(--a) 50%,var(--b) 50%) 1;border-bottom:0}
-.stem{display:block;width:6px;height:18px;margin:auto;background:linear-gradient(90deg,var(--a) 50%,var(--b) 50%)}
-.legs,.fork{--g:clamp(10px,3vw,40px)}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--g)}#gaps{margin-top:14px;color:var(--soft);font-size:15px}
-.trail{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 0}.trail li{display:flex;align-items:center}.trail li:not(:last-child)::after{content:'›';color:var(--soft);font-size:22px;padding:0 10px}.trail .st{width:auto}@media(max-width:600px){.trail{gap:6px 18px}.trail li:not(:last-child)::after{display:none}}
-.leg{--c:var(--a);display:flex;flex-direction:column;align-items:center}.leg+.leg{--c:var(--b)}
-.st{border:0;background:none;padding:6px 4px;text-align:center;width:100%;line-height:1.25;overflow-wrap:anywhere}
-.st b{display:block}@media(max-width:600px){.st b{font-size:14px;letter-spacing:-.01em}.end h3{font-size:19px}.st{padding-inline:0}}.st small{display:block}
-.bar{width:3px;height:16px;background:var(--c);flex:none}.grow{flex:1 1 16px}
-.more{border:1.5px dashed var(--c);border-radius:99px;min-height:44px;width:auto;padding:4px 16px;background:var(--pale)}
-.end{flex:1;width:100%;border:3px solid var(--c);border-radius:16px;overflow:hidden;text-align:center;padding-bottom:12px}
-.end .ph{margin-bottom:10px}
-.end i{display:block;color:var(--soft);font-size:15px}.end small{color:var(--soft);font-size:14px}
+
+.tree{position:relative;margin-top:22px;--w:12px;--bend:66px}
+.tree svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.tree path{fill:none}.tree>*:not(svg){position:relative}
+.k0{--c:var(--a)}.k1{--c:var(--b)}.k2{--c:var(--c3)}
+.trunk{display:flex;flex-direction:column;align-items:center;gap:16px;padding:18px 0 16px;list-style:none;margin:0}
+.bead{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:4px 12px 5px;text-align:center;line-height:1.2;max-width:100%;overflow-wrap:anywhere}
+.bead small{display:block;color:var(--soft);font-size:13px}.bead b{display:block;font-size:16px}.bead em,.hub em{font-style:italic}.chain{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 0}.chain>span{padding:0 10px;position:relative}.chain>span+span::before{content:'›';position:absolute;left:-4px;top:12px;color:var(--soft);font-size:20px}.leg .bead{border-color:var(--c)}
+.hub{width:min(100%,520px);margin:auto;text-align:center;padding:14px 16px 16px;border:5px solid transparent;border-radius:22px;background:linear-gradient(var(--bg),var(--bg)) padding-box,linear-gradient(90deg,var(--stops)) border-box;display:grid;gap:4px;justify-items:center}
+.hub .ph{width:120px;height:80px;aspect-ratio:auto;border-radius:12px;margin-bottom:4px}.hub .ph .none{font-size:0}
+.hub small{color:var(--soft);font-size:14px}.hub p{font-size:15px}.hub a{font-size:14px;padding:6px 0}.hub .pre{font-weight:600;color:var(--ink);font-size:15px}
+.split,.ends{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}.split{padding-top:var(--bend)}
+.duo{grid-column:span 2;display:flex;flex-direction:column}.duo .trunk{padding-top:0}.duo .hub{width:calc(100% - 24px)}.duo .two{display:grid;grid-template-columns:1fr 1fr;flex:1;padding-top:var(--bend)}
+.leg{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:16px;padding:4px 5px 20px}
+.end{margin:0 8px 14px;background:var(--bg);border:4px solid var(--c);border-radius:18px;overflow:hidden;text-align:center;padding-bottom:10px}
+.end .ph{margin-bottom:8px}.end .none{margin-bottom:8px}.end h3{font-size:20px;padding:0 4px}.end i{display:block;color:var(--soft);font-size:15px;line-height:1.25;padding:0 4px}.end small{display:block;color:var(--soft);font-size:14px;line-height:1.25;padding:0 2px 2px}
+.end.out small b{color:var(--ink)}#gaps{margin-top:16px;color:var(--soft);font-size:15px;display:grid;gap:4px}
+.change{border:2px solid var(--soft);border-radius:99px;background:none;min-height:44px;padding:4px 18px;font-weight:600;margin-top:12px}
+@media(max-width:700px){.tree{--w:8px;--bend:52px;margin-inline:-8px}.leg{padding-inline:3px}.bead{padding:3px 6px 4px;border-radius:11px}.leg .bead b{font-size:14px;letter-spacing:-.01em}.leg .bead small{font-size:12.5px}.chain>span{padding:0 8px}.end{margin:0 3px 8px;border-width:3px;border-radius:13px}.end h3{font-size:16px}.end i{font-size:13px}.end small{font-size:12.5px}.duo .hub{width:calc(100% - 10px);padding:10px 10px 12px}.hub p{font-size:14px}}
+@media(prefers-reduced-motion:no-preference){.tree path.s{stroke-dasharray:1;animation:grow .9s ease-out}@keyframes grow{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}}
 [hidden]{display:none!important}#say:focus{outline:none}
 .how{display:grid;gap:12px;margin-top:12px}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}details li{overflow-wrap:anywhere;font-size:14px}
 .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}.end a{font-size:14px;margin:2px 6px;display:inline-block;padding:6px 0}.tog{display:inline-flex;gap:10px;align-items:center;min-height:44px;margin-top:10px;font-weight:600;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--b)}.tiles .none,.tiles .ph{margin-bottom:0}h2,h3{overflow-wrap:anywhere}.ph .none{height:100%;aspect-ratio:auto}
 @media(max-width:600px){.tiles{grid-auto-columns:100px}}
 </style></head><body>
-<header class="band top"><div class="in"><a href="../" style="display:inline-block;padding:4px 0;margin-bottom:8px;text-decoration:none">← All sites</a><h1>Find Tree Cousins</h1><p class="sub">How related are they?</p>
-<div class="pick"><div class="pair" id="pair"></div><p id="hint"></p>
-<div class="find"><input id="q" type="search" placeholder="Search names" aria-label="Search animals" autocomplete="off"><button id="luck">Surprise me</button></div><p id="msg" role="status"></p><div class="tiles" id="tiles"></div></div></div></header>
-<main><section class="band"><div class="in"><p id="note" role="status"></p><h2 id="say" tabindex="-1">Loading the animals…</h2><p id="why" style="margin-top:8px"></p><button class="st more" id="change" style="margin-top:12px;--c:var(--soft)">Change animals</button>
-<div class="meet" id="meet"></div><div id="fork" hidden><span class="stem"></span><span class="fork"></span></div><div class="legs" id="legs"></div><p id="gaps"></p></div></section>
+<header class="band top"><div class="in"><a href="../" style="display:inline-block;padding:4px 0;margin-bottom:8px;text-decoration:none">← All sites</a><h1>Find Tree Cousins</h1><p class="sub">List up to three animals, then compare them.</p>
+<div class="pick"><div class="find"><input id="q" type="search" placeholder="Lion, wolf, bear" aria-label="Add animals" autocomplete="off"><button id="luck">Surprise me</button></div><p id="msg" role="status"></p><div class="tiles" id="tiles"></div><div class="box"><h2 id="count"></h2><ul class="list" id="list" aria-labelledby="count"></ul><div class="go"><button id="go">Compare</button><p id="hint" role="status"></p></div></div></div></div></header>
+<main><section class="band"><div class="in"><p id="note" role="status"></p><p id="old" role="status"></p><div id="meetbox"><h2 id="say" tabindex="-1">Loading the animals…</h2><p id="why" style="margin-top:8px"></p><button class="change" id="change">Change animals</button>
+<div class="tree" id="tree"></div><div id="gaps"></div></div></div></section>
 <section class="band"><div class="in how"><p><a href="how-it-works.html">How this decides who is closer</a></p>
 <details><summary>Picture credits and sources</summary><p>Classification comes from the English Wikipedia snapshot of <span id="snap"></span> (CC BY-SA 4.0). Group descriptions come from Wikipedia or are our own wording. Pictures come from Wikimedia Commons, some cropped to fit. Each picture’s author and licence are on its Commons page, linked from the animal’s card. The pictures saved with this page are:</p><ul id="cred"></ul></details></div></section></main>
 <script>{
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},
  link=(x,u)=>{const l=el('a','',x);l.href=u;l.target='_blank';l.rel='noopener';return l},low=s=>s.toLowerCase(),cap=x=>x[0].toUpperCase()+x.slice(1),wiki=t=>'https://en.wikipedia.org/wiki/'+encodeURIComponent(t.replaceAll(' ','_'));
 // N = groups, parents before children: {id,p,rank,name,pl,text,title,pic,d}. S = animals, most viewed first: {i,id,sci,p,lower,out,sub,pic,title}
-let S,N,SAVED,remote=true,at={},sel=[],slot=1;
+let S,N,SAVED,remote=true,at={},sel=[],picks=[];const MAX=3;
 const KEY=['kingdom','phylum','class','order','family','genus'];
-function load(d){SAVED=d.cached;N=d.nodes.map(([id,p,r,name,pl,text,t,pic],i)=>({i,id,p,rank:d.ranks[r],name,pl,text,title:t===1?id:t,pic}));
+function load(d){SAVED=d.cached;N=d.nodes.map(([id,p,r,name,pl,text,t,pic],i)=>({i,id,p,rank:d.ranks[r]||'group',name,pl,text,title:t===1?id:t,pic}));
  N.forEach(n=>{n.d=n.p<0?0:N[n.p].d+1;at[n.id]=n.i});
  S=d.animals.map(([id,sci,p,f,pic,title],i)=>({i,id,sci:sci||id,p,lower:f&1,out:f&2,sub:f&4,hybrid:f&8,everyday:f&16,pop:f&32,pic,title:title||id,own:!sci,k:low(id),ks:low(sci||id)}));for(const[i,v]of Object.entries(d.covers))S[i].covers=new Set(v)}
 // a saved copy first, then the file on Wikimedia Commons, then the first letter of the name
@@ -83,7 +88,7 @@ function img(f,alt){const none=()=>el('span','none',(alt||'?')[0]);if(!f)return 
  g.alt='';g.loading='lazy';g.decoding='async';g.onerror=()=>{const s=src.shift();if(s)g.src=s;else g.replaceWith(none())};g.src=src.shift();e.append(g);return e}
 // Wikipedia adds suffixes such as "(ant)" or "/?" to page names; they are not part of the group's name
 const sci=n=>n.id.replace(/\s*\(.*\)$|\/.*/,''),name=n=>n.name||sci(n),group=n=>n.pl||name(n),both=n=>group(n)==sci(n)?sci(n):`${group(n)} (${sci(n)})`,
- the=s=>s.lower?'the '+s.id[0].toLowerCase()+s.id.slice(1):!s.hybrid&&!s.everyday&&(s.own||s.sci.split(' ')[0]==s.id)?s.id:'the '+s.id,path=s=>{const o=[];for(let n=s.p;n>=0;n=N[n].p)o.push(N[n]);return o};
+ the=s=>s.id=='Cattle'?'cattle':s.lower?'the '+s.id[0].toLowerCase()+s.id.slice(1):!s.hybrid&&!s.everyday&&(s.own||s.sci.split(' ')[0]==s.id)?s.id:'the '+s.id,path=s=>{const o=[];for(let n=s.p;n>=0;n=N[n].p)o.push(N[n]);return o};
 // for every group: the smallest group it shares with animal s (parents come first, so one pass is enough)
 function shared(s){const on=new Set(path(s).map(n=>n.i)),m=new Int32Array(N.length);N.forEach(n=>{m[n.i]=on.has(n.i)?n.i:m[n.p]});return m}
 const ALIAS=Object.assign(Object.create(null),{cow:'cattle',cows:'cattle',bull:'cattle',ox:'cattle',oxen:'cattle',bunny:'rabbit',bunnies:'rabbit',hen:'chicken',rooster:'chicken',mice:'mouse',geese:'goose',butterflies:'butterfly',flies:'fly',wolves:'wolf',people:'human',person:'human',man:'human','killer whale':'orca',foxes:'fox',finches:'finch',ladybug:'coccinellidae',ladybird:'coccinellidae',rhino:'rhinoceros',hippo:'hippopotamus',hippos:'hippopotamus',chimp:'chimpanzee',puma:'cougar','mountain lion':'cougar',panda:'giant panda','t rex':'tyrannosaurus','t. rex':'tyrannosaurus','t-rex':'tyrannosaurus',trex:'tyrannosaurus',octopuses:'octopus',octopi:'octopus',dolphins:'dolphin',buffaloes:'buffalo',fishes:'fish',seal:'pinnipedia',seals:'pinnipedia'});
@@ -100,54 +105,118 @@ let shown=40;
 function tiles(){const q=low($('q').value.trim()),h=q?find(q):S.map(s=>[1,s]);
  // Enter only picks when the choice is clear: the exact name, or the only match
  best=q&&h.length&&(h[0][0]==0||(h.length==1&&q.length>2))?h[0][1]:null;$('msg').textContent=!q?'':!h.length?'No match among these 10,000 animals. Try another name.':h.length==1?'1 match':`${h.length.toLocaleString('en')} matches, most viewed first.`;
- $('tiles').replaceChildren(...h.slice(0,shown).map(([,s])=>{const t=el('button');t.append(img(s.pic,s.id),el('span','',s.id));t.firstChild.setAttribute('aria-hidden','true');t.disabled=sel.includes(s);
-  t.onclick=()=>{choose(s)};return t}));
+ $('tiles').replaceChildren(...h.slice(0,shown).map(([,s])=>{const t=el('button');t.append(img(s.pic,s.id),el('span','',s.id));t.firstChild.setAttribute('aria-hidden','true');t.disabled=picks.includes(s)||picks.length>=MAX;
+  t.onclick=()=>{add([s]);$('q').focus({preventScroll:true})};return t}));
  if(h.length>shown){const t=el('button');t.append(el('span','none','+'),el('span','','Show more'));t.onclick=()=>{const x=$('tiles').scrollLeft;shown+=40;tiles();$('tiles').scrollLeft=x};$('tiles').append(t)}}
 // main ranks only; where a rank repeats (birds sit inside the class Reptilia) the group nearest the animal is used
 const main=p=>{const o={};p.forEach(n=>{if(KEY.includes(n.rank)&&!o[n.rank])o[n.rank]=n});return o};
-function step(n){const d=el('div','st');d.append(el('small','',cap(n.rank)),el('b','',name(n)));if(name(n)!=sci(n))d.append(el('small','',sci(n)));return d}
-function card(s){const E=el('div','end'),n=s.pic&&s.pic.slice(2);E.append(img(s.pic,s.id),el('small','',(s.out?'Extinct ':'')+(s.hybrid?'hybrid':s.everyday?'everyday name for several species':s.pop?'population':s.sub?'subspecies':s.sci.includes(' ')?'species':'genus')),el('h3','',s.id));
+function bead(n,tag='div'){const d=el(tag,'bead');d.append(el('small','',cap(n.rank)),latin(n,name(n),'b'));if(name(n)!=sci(n))d.append(latin(n,sci(n),'small'));return d}
+// genus and species names are written in italics
+const latin=(n,x,t)=>{const e=el(t);e.append(x==sci(n)&&['genus','species'].includes(n.rank)?el('em','',x):x);return e};
+const pen=document.createElement('canvas').getContext('2d');
+// long names shrink on a narrow screen instead of breaking in the middle of a word
+function fit(){const E=[...document.querySelectorAll('.leg .bead>*,.end h3,.end i,.hub h3')];E.forEach(e=>e.style.fontSize='');
+ E.map(e=>{const c=getComputedStyle(e),f=parseFloat(c.fontSize),col=e.closest('.leg,.end'),pad=e.closest('.bead')?getComputedStyle(e.parentNode):c,room=(col||e).clientWidth-(col?parseFloat(getComputedStyle(col).paddingLeft)*2:0)-parseFloat(pad.paddingLeft)*2-6;
+  pen.font=`italic ${c.fontWeight} ${f}px ${c.fontFamily}`;const w=Math.max(...e.textContent.split(/[\s-]+/).map(x=>pen.measureText(x+'-').width));return[e,f*room/w,f]}).forEach(([e,z,f])=>{if(z<f)e.style.fontSize=Math.max(z,9)+'px'})}
+function card(s){const E=el('div','end k'+sel.indexOf(s)+(s.out?' out':'')),n=s.pic&&s.pic.slice(2);E.append(img(s.pic,s.id),el('small','',(s.out?'Extinct ':'')+(s.hybrid?'hybrid':s.everyday?'everyday name for several species':s.pop?'population':s.sub?'subspecies':s.sci.includes(' ')?'species':'genus')),s.own&&!s.hybrid&&!s.everyday?el('h3'):el('h3','',s.id));if(!E.querySelector('h3').textContent)E.querySelector('h3').append(el('em','',s.id));
  E.querySelector('small').textContent=cap(E.querySelector('small').textContent);if(!s.own)E.append(el('i','',s.sci));
- E.append(link('Wikipedia',wiki(s.title)));if(n){const l=link('Picture credit','https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(n));if(SAVED[n])l.title=`${SAVED[n][2]}, ${SAVED[n][3]}`;E.append(l)}return E}
-function legs(a,b,m){const own=[a,b].map(s=>{const p=path(s);return main(p.slice(0,p.indexOf(m)))}),row=f=>{const R=el('div','row');own.forEach((o,k)=>{const c=el('div','leg');f(c,o,k);R.append(c)});return R};
- // one row per rank, so both sides line up; a side with nothing at that rank just continues its line
- return[...KEY.filter(k=>own.some(o=>o[k])).map(k=>row((c,o)=>{c.append(el('span','bar'));if(o[k])c.append(step(o[k]));c.append(el('span','bar grow'))})),
-  row((c,o,k)=>c.append(el('span','bar'),card([a,b][k])))]}
+ E.append(link('Wikipedia',wiki(s.title)));if(n){const l=link('Photo credit','https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(n));if(SAVED[n])l.title=`${SAVED[n][2]}, ${SAVED[n][3]}`;E.append(l)}return E}
+const beads=g=>{const o=main(g);return KEY.filter(k=>o[k]).map(k=>o[k])};
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' or '+a.at(-1);
 function gaps(s){const o=main(path(s)),g=KEY.filter(k=>!o[k]);return g.length?`Wikipedia’s classification gives ${the(s)} no ${list(g)}.`:''}
-function draw(){const[a,b]=sel,A=shared(a),B=shared(b),m=N[A[b.p]];
- $('pair').replaceChildren(...sel.map((x,i)=>{const t=el('button','',x.id);t.setAttribute('aria-pressed',i==slot);t.onclick=()=>{slot=i;draw();$('q').focus()};return t}));
- $('hint').textContent=`Next pick replaces ${the(sel[slot])}. Tap a name above to change which.`;tiles();
- const whole=[a,b].find(s=>s.p==m.i&&m.rank=='genus'&&!s.sci.includes(' ')&&!s.hybrid&&!s.everyday),name2=[a,b].find(s=>s.covers&&s.covers.has((s==a?b:a).i)),part=whole==a?b:a;
- $('say').textContent=name2?`${cap(the(name2==a?b:a))} is one of the animals Wikipedia lists under “${name2.lower?low(name2.id):name2.id}”`:whole?`${cap(the(part))} belongs to the genus ${sci(m)}, the same genus as ${the(whole)}`:m.rank=='species'?`${cap(the(a))} and ${the(b)} belong to the same species, ${sci(m)}`:`${cap(the(a))} and ${the(b)} share the group ${group(m)}`;
- const n=S.filter(s=>N[A[s.p]].d<m.d).length;
- $('why').textContent=n?`They are closer to each other than to ${n.toLocaleString('en')} other animals here.`:'No two animals here are further apart.';
- const P=el('div','pics'),ok=s=>s.pic&&(remote||SAVED[s.pic.slice(2)]);
- // the group's own picture first; if it has none, up to four of the animals under it
- if(m.pic&&(remote||SAVED[m.pic.slice(2)]))P.append(img(m.pic,group(m)));else[a,b,...S.filter(s=>!sel.includes(s)&&A[s.p]==m.i&&B[s.p]==m.i),...S.filter(s=>!sel.includes(s)&&(N[A[s.p]].d>m.d||N[B[s.p]].d>m.d))].filter((s,i,v)=>ok(s)&&v.findIndex(x=>x.pic==s.pic)==i).slice(0,4).forEach(s=>P.append(img(s.pic,s.id)));
- const pm=path(a),up=main(pm.slice(pm.indexOf(m)+1)),T=el('ol','trail');KEY.filter(k=>up[k]).forEach(k=>{const l=el('li');l.append(step(up[k]));T.append(l)});
- const C=el('div','common');C.append(P,el('small','','Smallest named group they share'),el('h3','',group(m)),el('small','',[group(m)==sci(m)?'':sci(m),m.rank=='group'?'':m.rank].filter(Boolean).join(' · ')));
- if(!P.children.length)P.append(img(0,group(m)));
- if(m.text)C.append(el('p','',m.text));if(m.title)C.append(link(`Read about ${m.title.replace(/\s*\(.*/,'')} on Wikipedia`,wiki(m.title)));C.dataset.group=m.id;$('meet').replaceChildren(T,C);
- $('fork').hidden=false;$('legs').replaceChildren(...legs(a,b,m));$('gaps').textContent=[gaps(a),gaps(b),['Aves','Reptilia'].every(g=>[...document.querySelectorAll('#legs small,#legs b,#meet .trail small')].some(x=>x.textContent==g))?'Birds evolved from within the reptiles, but traditional ranks call both a class.':''].filter(Boolean).join(' ')}
-function choose(s){sel[slot]=s;slot=1-slot;start()}
+// X is not a separate branch from s: it is a genus or species that includes s, or an everyday name that covers it
+const holds=(x,s)=>(x.covers&&x.covers.has(s.i))||(!x.hybrid&&!x.everyday&&!x.sub&&!x.pop&&shared(s)[x.p]==x.p&&(N[x.p].rank=='genus'&&!x.sci.includes(' ')||N[x.p].rank=='species')),
+ deep=(a,b)=>N[shared(a)[b.p]],and=v=>v.length<2?v.join(''):v.slice(0,-1).join(', ')+' and '+v.at(-1);
+// the whole answer: root = smallest group all picks share; near = the two that share a smaller one, far = the other, fork = that smaller group
+function relate(v){if(v.length<3)return{root:deep(...v),cols:v};
+ const P=[[0,1,2],[0,2,1],[1,2,0]].map(([i,j,k])=>({m:deep(v[i],v[j]),near:[v[i],v[j]],far:v[k]})).sort((x,y)=>y.m.d-x.m.d),root=P[2].m;
+ return P[0].m==root?{root,cols:v}:{root,fork:P[0].m,near:P[0].near,far:P[0].far,cols:P[0].far==v[0]?v:[...P[0].near,P[0].far]}}
+const inside=(x,s)=>`${cap(the(s))} is ${x.everyday?'one of the animals covered by the name':N[x.p].rank=='species'?'part of the species':'part of the genus'} ${x.everyday?`“${x.lower?low(x.id):x.id}”`:x.sci}`;
+function words({root,fork,near,far}){const v=sel,all=and(v.map(the));
+ if(v.length==2){const[a,b]=v,x=holds(a,b)?[a,b]:holds(b,a)?[b,a]:0;if(x&&!(holds(a,b)&&holds(b,a)))return[inside(...x)+'.',''];
+  const A=shared(a),n=S.filter(s=>N[A[s.p]].d<root.d).length;return[root.rank=='species'?`${cap(all)} belong to the same species, ${sci(root)}`:`${cap(all)} share the group ${group(root)}`,n?`They are closer to each other than to ${n.toLocaleString('en')} other animals here.`:'No two animals here are further apart.']}
+ if(!fork){if(root.rank=='species')return[`All three belong to the same species, ${sci(root)}`,''];
+  const big=v.find(x=>v.every(s=>s==x||holds(x,s)));if(big)return[`${cap(and(v.filter(s=>s!=big).map(the)))} are both kinds of ${low(big.id)}`,`${cap(the(big))} here stands for the whole group.`];
+  const c=v.flatMap(x=>v.filter(s=>s!=x&&holds(x,s)&&!holds(s,x)).map(s=>[x,s]))[0];if(c)return[inside(...c),`All three belong to ${both(root)}. The tree names no smaller group for two of them, so it cannot place the third.`];
+  return['Wikipedia’s tree does not say which two are closest',`All three belong to ${both(root)}, but no smaller group on the tree holds just two of them. That means unknown here, not equally related.`]}
+ const[a,b]=near,in2=near.filter(s=>holds(far,s));
+ if(in2.length)return[in2.length==2?`${cap(the(a))} and ${the(b)} are both kinds of ${low(far.id)}`:inside(far,in2[0]),`${cap(the(far))} stands for a wider group here, so it is drawn one step further out.`];
+ if(far.p==root.i)return[`${cap(the(a))} and ${the(b)} share a smaller group, ${group(fork)}`,`Wikipedia places ${the(far)} only as far as ${both(root)}, so the tree cannot say whether it is closer to one of them.`];
+ return[`${cap(the(a))} and ${the(b)} are closer to each other than to ${the(far)}`,`${fork.rank=='species'?`They belong to the same species, ${sci(fork)}`:`They are both in ${both(fork)}`}. The smallest group that also holds ${the(far)} is ${both(root)}.`]}
+function notes({root,fork,near,far}){const o=sel.map(gaps),p=sel.map(path);
+ if(fork)near.forEach(x=>near.forEach(s=>{if(x!=s&&holds(x,s)&&!holds(s,x))o.unshift(inside(x,s)+'.')}));
+ sel.forEach(s=>{if(s.hybrid)o.unshift(`${cap(the(s))} is a hybrid of two species. A tree can show only one line per animal, so it is placed in the genus and not beside its parents.`);else if(s.everyday)o.unshift(`“${s.id}” is an everyday name for several species. It is placed at the smallest group that holds them all.`)});
+ // a family or genus hanging straight from a much larger group, beside named in-between groups
+ if(fork&&far.p!=root.i){const q=path(far),k=q[q.indexOf(root)-1],w=path(sel.find(s=>s!=far)),c=w[w.indexOf(root)-1];
+const fam=n=>['family','genus'].includes(n.rank)||(n.rank=='group'&&/oidea$/.test(n.id));
+  if(fam(k)&&c.rank=='group'&&!fam(c)&&!path(far).slice(q.indexOf(root)).some(fam))o.unshift(`Wikipedia places ${k.rank=='group'?'the group':'the '+k.rank} ${sci(k)} straight under ${both(root)}, with no group named in between. The position of ${the(far)} may be less settled than the picture suggests.`)}
+ const on=new Set(p.flatMap(g=>Object.values(main(g))).concat(p.flat().filter(n=>n.id=='Reptilia')).map(n=>n.id));
+ if(on.has('Aves')&&on.has('Reptilia'))o.push('Birds evolved from within the reptiles, but traditional ranks call both a class.');
+ if(sel.some(s=>s.out))o.push('Extinct animals are drawn level with living ones. The picture shows who is related, not when they lived.');
+ return o.filter(Boolean)}
+function hub(m,v,pre){const C=el('div','hub');C.style.setProperty('--stops',v.map((s,i)=>`var(--${['a','b','c3'][sel.indexOf(s)]}) ${i*100/v.length}% ${(i+1)*100/v.length}%`).join(','));C.dataset.group=m.id;
+ if(m.pic&&(remote||SAVED[m.pic.slice(2)])){const g=img(m.pic,group(m));C.append(g)}
+ C.append(el('span','pre',pre),latin(m,group(m),'h3'));const t=el('small');if(m.rank!='group')t.append(cap(m.rank));if(group(m)!=sci(m))t.append(t.textContent?' · ':'',['genus','species'].includes(m.rank)?el('em','',sci(m)):sci(m));if(t.textContent)C.append(t);
+ if(m.text)C.append(el('p','',m.text));if(m.title)C.append(link(`${m.title.replace(/\s*\(.*/,'')} on Wikipedia`,wiki(m.title)));return C}
+const col=(g,c)=>{const o=el('div',c);beads(g).forEach(n=>o.append(bead(n)));return o},
+ chain=g=>{const o=el('div','trunk'),b=beads(g);if(b.length){const c=el('div','bead chain');b.forEach(n=>{const x=bead(n,'span');x.className='';c.append(x)});o.append(c)}return o};
+let R;
+// plain text with genus and species names set in italics
+function rich(e,x){const L=[...sel.filter(s=>s.own).map(s=>s.id),...sel.filter(s=>!s.own).map(s=>s.sci),...[R.root,R.fork].filter(n=>n&&['genus','species'].includes(n.rank)).map(sci)].sort((a,b)=>b.length-a.length);
+ let o=[x];L.forEach(l=>o=o.flatMap(t=>typeof t!='string'?[t]:t.split(l).flatMap((q,i)=>i?[el('em','',l),q]:[q])));e.replaceChildren(...o.filter(t=>t!==''))}
+function draw(){const v=sel;R=relate(v);const{root,fork,near,cols}=R;
+ const[h,w]=words(R);rich($('say'),h.replace(/\.$/,''));rich($('why'),w);
+ const T=$('tree'),p0=path(v[0]),below=(s,m)=>{const p=path(s);return p.slice(0,p.indexOf(m))},leg=(s,m)=>{const o=col(below(s,m),'leg k'+v.indexOf(s));o.dataset.s=v.indexOf(s);return o};
+ T.style.setProperty('--n',v.length);
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('aria-hidden','true');
+ const split=el('div','split'),ends=el('div','ends');
+ if(fork){const D=el('div','duo'),two=el('div','two'),q=below(near[0],root),H=hub(fork,cols.filter(s=>near.includes(s)),'These two also share');H.id='fork';
+  D.append(chain(q.slice(q.indexOf(fork)+1)),H,two);cols.filter(s=>near.includes(s)).forEach(s=>two.append(leg(s,fork)));
+  const L=leg(R.far,root);split.append(...cols[0]==R.far?[L,D]:[D,L])}else cols.forEach(s=>split.append(leg(s,root)));
+ cols.forEach(s=>ends.append(card(s)));
+ const H=hub(root,cols,v.length>2?'All three share':'Both share');H.id='root';
+ T.replaceChildren(svg,chain(p0.slice(p0.indexOf(root)+1)),H,split,ends);fit();strands();
+ $('gaps').replaceChildren(...[...new Set(notes(R))].map(x=>el('p','',x)))}
+// one strand per animal: side by side while they share a group, apart where they part
+function strands(){const T=$('tree'),svg=T.querySelector('svg');if(!svg)return;const o=T.getBoundingClientRect(),box=e=>{const r=e.getBoundingClientRect();return{x:(r.left+r.right)/2-o.left,l:r.left-o.left,r:r.right-o.left,t:r.top-o.top,b:r.bottom-o.top}},
+  w=parseFloat(getComputedStyle(T).getPropertyValue('--w')),bend=parseFloat(getComputedStyle(T).getPropertyValue('--bend')),{cols,near,fork}=R,rt=box($('root')),fk=fork&&box($('fork')),ends=[...T.querySelector('.ends').children].map(box),
+  make=(t,a)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);return e},
+  // off = sideways distance from the middle of the bundle, kept constant around the bend
+  to=(x,y,X,h,off=0)=>{let d='';for(let k=1;k<=24;k++){const t=k/24,u=1-t,bx=x*(u*u*u+3*u*u*t)+X*(3*u*t*t+t*t*t),by=y+h*(3*u*u*t*.55+3*u*t*t*.45+t*t*t),dx=6*u*t*(X-x),dy=h*(3*u*u*.55+6*u*t*(-.1)+3*t*t*.55),l=Math.hypot(dx,dy)||1;d+=`L${(bx+off*dy/l).toFixed(1)} ${(by-off*dx/l).toFixed(1)}`}return d};svg.replaceChildren();
+ if(fk){const e=ends.filter((_,i)=>near.includes(cols[i]));svg.append(make('rect',{x:e[0].l-5,y:fk.t-12,width:e.at(-1).r-e[0].l+10,height:e[0].b-fk.t+20,rx:26,style:'fill:var(--hull)'}))}
+ cols.forEach((s,i)=>{const x0=rt.x+(i-(cols.length-1)/2)*w,X=ends[i].x;let d=`M${x0} 0V${rt.b}`;
+  if(fk&&near.includes(s)){const j=cols.filter(c=>near.includes(c)).indexOf(s),off=(j-.5)*w,mid=x0-off;d+=to(mid,rt.b,fk.x,bend,off)+`V${fk.b}`+to(fk.x+off,fk.b,X,bend)}else d+=to(x0,rt.b,X,bend);
+  svg.append(make('path',{class:'s',pathLength:1,d:d+`V${ends[i].t+4}`,style:`stroke:var(--${['a','b','c3'][sel.indexOf(s)]});stroke-width:${w-1.5}px`}))})}
+const same=()=>picks.length==sel.length&&picks.every(s=>sel.includes(s));
+// the list only changes the page when Compare is pressed
+function showList(){const n=picks.length;$('count').textContent=`Your list (${n} of ${MAX})`;
+ $('list').replaceChildren(...picks.map(s=>{const l=el('li',sel.includes(s)?'k'+sel.indexOf(s):''),x=el('button','','×'),g=img(s.pic,s.id);g.setAttribute('aria-hidden','true');x.setAttribute('aria-label',`Remove ${the(s)}`);x.onclick=()=>{picks=picks.filter(t=>t!=s);$('msg').textContent='';showList();tiles();$('q').focus({preventScroll:true})};l.append(g,el('b','',s.id),x);return l}),
+  ...Array.from({length:MAX-n},(_,i)=>el('li','empty',n+i<2?'Add an animal':'Add a third (optional)')));
+ $('tiles').hidden=n==MAX;$('go').disabled=n<2||same();$('hint').textContent=n<2?`Add ${n?'one more animal':'at least two animals'} to compare.`:same()?(n==MAX?'This list is shown below. Remove an animal to change it.':'This list is shown below. Add or remove an animal to change it.'):'Ready. Press Compare to update the tree.';
+ document.querySelector('main').classList.toggle('stale',!same());$('old').textContent=same()?'':'This is your last comparison. Press Compare to update it.'}
+function add(v){const extra=v.filter(s=>!picks.includes(s)),room=MAX-picks.length;picks=[...picks,...extra.slice(0,room)];$('q').value='';shown=40;tiles();showList();return extra.slice(room)}
+// several names at once: take the usual animal, or the best match, for each and say which animal that was
+const USUAL=Object.assign(Object.create(null),{dolphin:'Common bottlenose dolphin',whale:'Blue whale'});
+function addNames(text){const had=[...picks],got=[],miss=[],said=[];text.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).forEach(w=>{const h=find(low(w));if(!h.length)return miss.push(w);const u=USUAL[low(w).replace(/s$/,'')],s=S.find(x=>x.id==u)||h[0][1];got.push(s);if(low(s.id)!=low(w))said.push([s,`“${w}” added as ${s.id}`])});
+ const v=[...new Set(got)],old=v.filter(s=>had.includes(s)),left=add(v);$('msg').textContent=[...said.filter(([s])=>!left.includes(s)&&!old.includes(s)).map(x=>x[1]),old.length?`Already on your list: ${old.map(s=>s.id).join(', ')}`:'',miss.length?`No match for ${miss.map(x=>`“${x}”`).join(', ')}`:'',left.length?`The list holds ${MAX}, so these were left out: ${left.map(s=>s.id).join(', ')}`:''].filter(Boolean).map(x=>x+'.').join(' ')}
 function jump(){$('say').scrollIntoView({block:'start'});$('say').focus({preventScroll:true})}
-function start(quiet){if(!quiet)$('note').textContent='';shown=40;$('q').value='';draw();try{history.replaceState(null,'','#'+sel.map(s=>encodeURIComponent(s.title)).join('&'))}catch(e){}if(!quiet)jump()}
+function start(quiet){if(!quiet)$('note').textContent='';shown=40;$('q').value='';picks=[...sel];draw();tiles();showList();try{history.replaceState(null,'','#'+sel.map(s=>encodeURIComponent(s.title)).join('&'))}catch(e){}if(!quiet)jump()}
 fetch('data.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{load(d);const T=Object.assign(Object.create(null),Object.fromEntries(S.map(s=>[s.title,s]))),
- // the pair named in the address, or null if the address does not name two different animals we have
- linked=()=>{try{const h=location.hash.slice(1).split('&').map(x=>T[decodeURIComponent(x)]);return h.length==2&&h[0]&&h[1]&&h[0]!=h[1]?h:null}catch(e){return null}},
- BAD='That link does not name two different animals on this site, so ';
- const first=linked();if(!first&&location.hash.length>1)$('note').textContent=BAD+'here is an example pair.';
- sel=first||[T['Common bottlenose dolphin'],T['Hippopotamus']].map((s,i)=>s||S[i]);
- onhashchange=()=>{const h=linked();if(h){$('note').textContent='';sel=h;start()}else $('note').textContent=BAD+'the pair has not changed.'};
- let w;$('q').oninput=()=>{clearTimeout(w);w=setTimeout(()=>{shown=40;tiles()},120)};
- $('q').onkeydown=e=>{if(e.key!='Enter'||!$('q').value.trim())return;clearTimeout(w);tiles();if(!best)$('msg').textContent=$('tiles').querySelector('button')?'Tap the one you want.':'';else if(sel.includes(best))$('msg').textContent=`${cap(the(best))} is already one of your picks.`;else choose(best)};
- $('change').onclick=()=>{scrollTo({top:0});$('pair').children[slot].focus({preventScroll:true})};
+ // the animals named in the address, or null if it does not name two or three different animals we have
+ linked=()=>{try{const h=location.hash.slice(1).split('&').map(x=>T[decodeURIComponent(x)]);return(h.length==2||h.length==3)&&h.every(Boolean)&&new Set(h).size==h.length?h:null}catch(e){return null}},
+ FULL='Your list is full. Remove an animal first.',
+ BAD='That link does not name two or three different animals on this site, so ';
+ const first=linked();if(!first&&location.hash.length>1)$('note').textContent=BAD+'here is an example.';
+ sel=first||[T['Common bottlenose dolphin'],T['Blue whale'],T['Cattle']].map((s,i)=>s||S[i]);const again=()=>{fit();strands()};new ResizeObserver(again).observe($('tree'));document.fonts&&document.fonts.addEventListener('loadingdone',again);
+ onhashchange=()=>{const h=linked();if(h){$('note').textContent='';sel=h;start()}else $('note').textContent=BAD+'the animals have not changed.'};
+ let w;$('q').oninput=()=>{clearTimeout(w);w=setTimeout(()=>{if(/[,;]/.test($('q').value)){$('msg').textContent='Press Enter to add these to your list.';return}shown=40;tiles();if(picks.length>=MAX&&$('q').value.trim())$('msg').textContent=FULL},120)};
+ $('q').onkeydown=e=>{if(e.key!='Enter'||!$('q').value.trim())return;clearTimeout(w);if(/[,;]/.test($('q').value))return addNames($('q').value);tiles();if(!best)$('msg').textContent=$('tiles').querySelector('button')?'Tap the one you want.':'';else if(picks.includes(best))$('msg').textContent=`${cap(the(best))} is already on your list.`;else if(picks.length>=MAX)$('msg').textContent=FULL;else add([best])};
+ $('change').onclick=()=>{scrollTo({top:0});$('q').focus({preventScroll:true})};$('go').onclick=()=>{if($('go').disabled)return;sel=[...picks];start()};
  // surprises come from the 1,000 best known
- $('luck').onclick=()=>{const p=()=>S[Math.random()*Math.min(1000,S.length)|0];let x=p(),y=p();while(y==x)y=p();sel=[x,y];slot=1;start()};
+ $('luck').onclick=()=>{const pool=S.slice(0,1000).filter(s=>remote||(s.pic&&SAVED[s.pic.slice(2)])),v=new Set;while(v.size<3)v.add(pool[Math.random()*pool.length|0]);picks=[...v];$('msg').textContent='';tiles();showList()};
  $('snap').textContent=d.snapshot;start(true);
  // some places that show this page block Wikimedia; there, use only the saved pictures
- const t=new Image;t.onerror=()=>{remote=false;draw()};t.src='https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Example.jpg/120px-Example.jpg?'+Date.now();
+ const t=new Image;t.onerror=()=>{remote=false;draw();tiles();showList()};t.src='https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Example.jpg/120px-Example.jpg?'+Date.now();
  for(const[f,c]of Object.entries(SAVED)){const l=el('li');l.append(link(f.replaceAll('_',' '),'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(f)),`: ${c[2]}, ${c[3]}`);$('cred').append(l)}
 }).catch(e=>{$('say').textContent='The animal data did not load. Reload the page to try again.';console.error(e)});
 }</script>
